@@ -26,8 +26,12 @@ Each recording is a folder `rd_dataset\<date>_<time>\` on the drive. Copy it to 
 
 ## Calibration
 
-`settings\camera_lens.json` and `settings\lidar_camera_extrinsics.json` are the calibration of **our** rig: the lens model of our camera and where our camera sits relative to our LiDAR. They are not valid for another camera or another mounting. The programs that make them (a printed target on a wall, a lens fit, a LiDAR alignment) are not part of this repository.
+`settings\camera_lens.json` and `settings\lidar_camera_extrinsics.json` are the calibration of **our** rig: the lens model of our camera and where our camera sits relative to our LiDAR. They are not valid for another camera or another mounting. `settings\camera_intrinsics.json` is our older lens file (a checkerboard held in the middle of the picture; right only out to about 56 degrees from the axis), and `settings\target_layout.json` is where our four wall squares are.
+
+The programs that make these files are in `app\`: `measure_targets.py` (the layout of the four ArUco squares from one photograph), `calibrate_lens.py` with `lens_fit.py` (the fisheye lens, from pictures of the squares) and `calibrate_lidar_camera.py` (the LiDAR-to-camera alignment, from the wall plane seen by both). `docs\rig_and_calibration.md` says how each works, what numbers we got and how to run them (they need `GIMBLE_CALIBRATION=launcher` set, because our launcher that normally sets it is not part of this repository). `calib_selftest.py` and `lens_selftest.py` test them on made-up data.
 
 ## Not tested for this repository
 
 Copied from the programs that recorded our data and not run again here: the recorder, `setup_pi.sh` (a shortened version of ours), the phone page, and the launcher.
+
+The calibration programs were run here only through their two self-tests (made-up data, a Linux computer without a camera, screen or LiDAR; both passed on 8 December 2026), not with a real camera or LiDAR, and `measure_targets.py` was not run.

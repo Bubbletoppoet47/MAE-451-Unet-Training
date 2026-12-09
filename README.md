@@ -63,7 +63,7 @@ The network learns nothing useful from a simulated room, and it is not meant to:
 | Loss | cross-entropy against a bell 0.1 wide (in ln distance) around the LiDAR distance, only at pixels that hold a dot, weighted by how much each cell can be trusted | |
 | Training | 50 epochs, batch 8, learning rate 0.002, OneCycle schedule, AdamW with weight decay 0.05; each training picture is mirrored half of the time and given a small random change of brightness, contrast and colour | `train_model.py`, `ft_core.py` DEFAULTS |
 | Filter test | 15 % of the pictures (whole recordings) kept as a test group; the rest in 5 folds of whole recordings; 2 rounds; 3 repeats; 3,000 training and 400 validation pictures per network; seed 1 | `src\filter_test\ft_core.py` |
-| Camera and LiDAR | USB camera 640 × 480, Unitree L2 LiDAR, Raspberry Pi 5 | `pi\`, `src\rd\` |
+| Camera and LiDAR | USB camera 640 × 480, Unitree L2 LiDAR, Raspberry Pi 5 | `pi\`, `src\rd\`, `docs\rig_and_calibration.md` |
 
 `src\filter_test\trainer_code\` is a copy of the network code of the Trainer (version 0.22.1) so the numbers do not depend on whichever version is installed; the only change is that a picture can be read straight out of a zip (`zipsrc.py`).
 
@@ -75,6 +75,7 @@ Tested (on made-up data, on a Linux computer, with Python 3.13 and PyTorch 2.5.1
 - The `.bat` files were not run on Windows by me. They only start the Python programs; the Python behind each one was run. If a `.bat` fails, run the Python line inside it by hand (every one is a single `.venv\Scripts\python.exe src\...` line).
 - `1 Setup.bat` (the PyTorch download, the NVIDIA choice) was not run.
 - The Pi recorder (`pi\`), `setup_pi.sh` and the phone page were not run for this repository; they are the programs that recorded our data, copied here. `setup_pi.sh` is a shortened version of the one we used.
+- The calibration programs (`pi\app\calibrate_lens.py`, `calibrate_lidar_camera.py`, `lens_fit.py`, `measure_targets.py`) were self-tested on made-up data (`calib_selftest.py` and `lens_selftest.py` in `pi\app\`, 8 December 2026, no camera or LiDAR); they were not run on a real camera or LiDAR for this repository, and `measure_targets.py` (a window you click in) was not run. Which calibration produced the depth images of the 74 recordings was not checked (see `docs\rig_and_calibration.md`).
 - The settings found from a made-up recording are the simulation's, not a real rig's. `src\rd\rd_settings.json` is the last settings file saved by the scrubber on our PC; it is the default for `--settings` and may not be the one used for every recording.
 - A network trained on made-up pictures is useless on real ones.
 
@@ -83,7 +84,8 @@ Tested (on made-up data, on a Linux computer, with Python 3.13 and PyTorch 2.5.1
 ```
 1 Setup.bat ... 9 Make report charts.bat, Run checks.bat      the steps
 README.md, requirements.txt
-pi\                    the Raspberry Pi recorder (app\, the launcher, our camera calibration; copied to the drive by step 2)
+pi\                    the Raspberry Pi recorder (app\, the launcher, our camera calibration and the programs that made it; copied to the drive by step 2)
+docs\rig_and_calibration.md   the rig, the lens model and numbers, the wall target, and how the lens and the LiDAR alignment were calibrated
 src\
   make_made_up_recordings.py   export_session.py   make_dataset.py   train_model.py   test_model.py   filter_test_cli.py   check_setup.py
   rd\                  recording tools: read a raw recording, correct the LiDAR for the rig's motion, write a session; the simulator
