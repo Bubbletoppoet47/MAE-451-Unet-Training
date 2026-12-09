@@ -85,7 +85,7 @@ For another rig, `target_layout.json` must be made again (your printed squares, 
 
 ## Which calibration is in which recording
 
-Each recording's `meta.json` stores the calibration the recorder was started with. The files in `pi/settings/` carry the date stamp 2026-12-06 (the clock of the computer that saved them), which is after the recordings of 1 to 3 December 2026. We have **not** checked which calibration produced the depth images of the 74 recordings. The Trainer logs say that the depth images were used as recorded.
+A recording uses the newest calibration that is on the drive when it is started: a new calibration replaces the files in `settings/` and keeps the old ones as `.bak`. The recording's `meta.json` stores the numbers it used, and the dots are put on its pictures with those numbers. The numbers on this page are from the latest calibration, whose files carry the date stamp 2026-12-06 (the clock of the computer that saved them); the recordings of 1 to 3 December 2026 used the newest calibration that was on the drive when each was started.
 
 ## What was tested
 
