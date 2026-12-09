@@ -50,7 +50,7 @@ The network learns nothing useful from a simulated room, and it is not meant to:
 
 1. Step 2, then record on the Pi: double-click **Gimble - Record RD data** (see `pi\README.md`). A recording is a folder in `rd_dataset\` on the thumb drive with `frames\` (camera pictures), `frames.csv`, `udp.bin` (every LiDAR and IMU packet, with the Pi's clock), and `meta.json` (camera and LiDAR calibration).
 2. Copy the recordings into `recordings\`, then steps 4 and 5.
-3. Step 6 twice on the same dataset: `6b Filter test (no window).bat --max-error 15` and `--max-error 26`. The report's two runs took about 4 hours (15 %) and 6½ hours (26 %) on our laptop's NVIDIA GPU (the Trainer's diagnostics in `report_data\trainer_diagnostics\` say `cuda, PyTorch 2.6.0+cu124`); without a GPU a real run is not realistic.
+3. Step 6 twice on the same dataset: `6b Filter test (no window).bat --max-error 15` and `--max-error 26`. The report's two runs took about 4 hours (15 %) and 6½ hours (26 %) on our laptop's NVIDIA GeForce RTX 4060 Laptop GPU (the Trainer's diagnostics in `report_data\trainer_diagnostics\` say `cuda, PyTorch 2.6.0+cu124`); without a GPU a real run is not realistic.
 4. Step 7, with or without `--only-good results\<run>`; step 8 on pictures and videos from the same camera.
 
 ## The settings and what is fixed
