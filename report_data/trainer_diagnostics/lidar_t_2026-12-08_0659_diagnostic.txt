@@ -1,0 +1,365 @@
+LiDAR network diagnostic
+made 2026-12-08 06:59
+
+Trainer:                  Tiny Model 1
+network:                  Tiny (t), 312,168 parameters
+picture fed to it:        320 x 240 (recordings 640 x 480), maximum range 10 m
+answers with:             64 distance ranges, credit bell 0.1 wide (in ln distance)
+trust weights:            on
+weight decay:             moderate (0.01)
+learning rate (peak):     0.002
+batch:                    8
+seed:                     0
+epochs:                   40 run of 40, best epoch 31
+frames:                   2,224 training, 353 held out
+split:                    recordings, one in 20 trains, one in 40 is scored, 55,197 skipped
+held-out dots read:       2,991,136 (335 frames thinned to at most 8,498 dots each)
+training dots read:       2,938,501 in 300 frames (250 thinned to at most 10,000 dots each)
+training pictures:        mirrored left-right half of the time; distortions on, 60 % of the pictures are changed, new changes every time a picture is used (the built-in small colour change is replaced by these) changes: brightness 0.60 to 1.40; contrast 0.70 to 1.30; colour 0.60 to 1.40; blur radius 0.0 to 1.5 px (on 50 % of the changed pictures); noise 0.0 to 12.0; JPEG quality 35 to 95
+device:                   cuda, PyTorch 2.6.0+cu124
+best epoch's scores:      held out 10.9 %, training frames 8.5 %
+
+How to read this: every error is relative, |answer - truth| / truth, with both held between 0.3 m and the maximum range, as the score is made; nothing is weighted.
+The held-out numbers are at all the dots of the held-out frames, like the epoch lines of the log (the verdict at the end of the log uses a fifth of them, the hidden ones).
+'bias' is the median of (answer - truth) / truth: below 0 the answers are too near, above 0 too far.  The network is the best epoch's, the one the model file holds.
+
+== key numbers ==
+  held-out median error 10.7 % (69 % of dots within 20 %), bias -0.5 %; training frames 8.4 %
+  the best a one-answer-per-cell network could do on these held-out dots: 0.0 %
+  a rule that knows only the picture row: 17.2 %; one constant answer: 56.8 %
+  with a scale fix: whole set 10.6 %, per recording 10.5 %, per frame 8.6 %
+  slope of ln(answer) on ln(truth): held-out 0.77, training 0.79 (1.00 = no squash)
+  alignment probe: the lowest error is +0 down and +2 right, 0.0 points better than at the dot's own cell
+  the picture row band with the largest error: 0 - 10 % of the height
+
+== epochs ==
+  epoch      loss   held-out   training   gap (pts)   within 20 (held / train)   learning rate (share of its peak)
+      1    4.1638     47.4 %     46.4 %      +1.0    21 % /  22 %               0.10
+      2    3.8341     19.9 %     19.7 %      +0.2    50 % /  50 %               0.28
+      3    3.3887     14.6 %     15.4 %      -0.8    59 % /  57 %               0.52
+      4    3.2412     13.7 %     13.7 %      -0.1    62 % /  61 %               0.76
+      5    3.1799     12.8 %     13.1 %      -0.3    63 % /  62 %               0.94
+      6    3.1462     12.5 %     12.6 %      -0.1    64 % /  63 %               1.00
+      7    3.1225     12.2 %     12.2 %      +0.0    65 % /  64 %               1.00
+      8    3.1095     12.1 %     12.3 %      -0.2    64 % /  64 %               0.99
+      9    3.0948     12.2 %     12.1 %      +0.1    66 % /  66 %               0.98
+     10    3.0771     12.0 %     12.1 %      -0.1    64 % /  64 %               0.97
+     11    3.0630     12.0 %     12.0 %      -0.0    66 % /  66 %               0.95
+     12    3.0537     11.9 %     11.4 %      +0.5    65 % /  66 %               0.93
+     13    3.0406     11.1 %     10.9 %      +0.2    68 % /  67 %               0.90
+     14    3.0315     13.2 %     12.9 %      +0.2    66 % /  66 %               0.87
+     15    3.0235     11.6 %     11.1 %      +0.5    67 % /  68 %               0.84
+     16    3.0111     11.4 %     10.8 %      +0.6    67 % /  68 %               0.80
+     17    3.0062     12.2 %     11.4 %      +0.8    66 % /  68 %               0.76
+     18    2.9983     13.1 %     12.0 %      +1.1    66 % /  69 %               0.72
+     19    2.9926     11.7 %     10.8 %      +0.9    67 % /  69 %               0.68
+     20    2.9849     10.9 %     10.1 %      +0.8    68 % /  70 %               0.64
+     21    2.9751     11.1 %     10.0 %      +1.1    68 % /  70 %               0.59
+     22    2.9654     10.9 %      9.6 %      +1.3    68 % /  71 %               0.55
+     23    2.9577     10.9 %      9.4 %      +1.5    68 % /  71 %               0.50
+     24    2.9508     11.2 %      9.5 %      +1.7    68 % /  71 %               0.45
+     25    2.9443     11.2 %      9.6 %      +1.5    68 % /  71 %               0.41
+     26    2.9383     11.5 %      9.7 %      +1.8    68 % /  72 %               0.36
+     27    2.9320     10.9 %      9.2 %      +1.8    68 % /  72 %               0.32
+     28    2.9201     11.2 %      9.1 %      +2.2    68 % /  73 %               0.28
+     29    2.9193     11.6 %      9.2 %      +2.4    68 % /  73 %               0.24
+     30    2.9110     11.1 %      8.7 %      +2.4    68 % /  73 %               0.20
+     31    2.9052     10.9 %      8.5 %      +2.4    68 % /  74 %               0.16   <- best
+     32    2.8983     11.3 %      8.8 %      +2.5    69 % /  74 %               0.13
+     33    2.8957     11.1 %      8.4 %      +2.7    68 % /  74 %               0.10
+     34    2.8929     11.1 %      8.4 %      +2.8    68 % /  74 %               0.07
+     35    2.8881     11.1 %      8.3 %      +2.8    68 % /  75 %               0.05
+     36    2.8849     11.2 %      8.4 %      +2.8    68 % /  75 %               0.03
+     37    2.8833     11.2 %      8.3 %      +2.9    68 % /  75 %               0.02
+     38    2.8801     11.1 %      8.2 %      +2.9    68 % /  75 %               0.01
+     39    2.8800     11.1 %      8.2 %      +2.9    68 % /  75 %               0.00
+     40    2.8791     11.1 %      8.2 %      +2.9    68 % /  75 %               0.00
+held-out: lowest 10.9 % at epoch 31, last 11.1 %, mean of the last 5 11.1 %, change over the last 10 epochs +0.2 points
+training frames: first 46.4 %, last 8.2 %, change over the last 10 epochs -0.3 points
+gap (held-out minus training): first 1.0 points, last 2.9 points
+epochs run 40 of 40; the learning rate at the last epoch was 0.00 of its peak
+
+== overall ==
+                      dots   median    mean     p75     p90   within 10   within 20   bias    too far
+  held-out         2,991,136   10.7 %  28.2 %  25.6 %  60.4 %       48 %       69 %   -0.5 %      49 %
+  training frames  2,938,501    8.4 %  26.6 %  20.8 %  56.4 %       56 %       74 %   -0.0 %      50 %
+(335 held-out frames had more dots than the cap (8,498 a frame) and were thinned evenly; the numbers above are for the dots kept)
+(250 training frames had more dots than the cap (10,000 a frame) and were thinned evenly; the numbers above are for the dots kept)
+
+== error by labelled distance ==
+  held-out:
+    labelled distance        dots   share   median err    bias   within 20   median answer (m)   p10 - p90 of answers (m)
+    0-2 m              1,548,355   51.8 %      8.0 %    2.0 %       75 %           1.19            0.72 -   1.99
+    2-5 m                972,977   32.5 %     12.1 %   -0.7 %       69 %           3.07            2.07 -   4.92
+    5-10 m               469,804   15.7 %     20.7 %  -18.6 %       48 %           5.54            3.41 -   7.43
+    slope of ln(answer) on ln(truth) 0.77 (1.00 = no squash towards the middle; below 1 the near answers are too far and the far ones too near), correlation 0.89
+  training frames:
+    labelled distance        dots   share   median err    bias   within 20   median answer (m)   p10 - p90 of answers (m)
+    0-2 m              1,576,302   53.6 %      6.6 %    1.6 %       76 %           1.20            0.73 -   1.99
+    2-5 m                935,438   31.8 %      9.4 %   -0.4 %       76 %           3.03            2.09 -   4.72
+    5-10 m               426,761   14.5 %     14.7 %  -11.7 %       63 %           5.95            3.85 -   7.58
+    slope of ln(answer) on ln(truth) 0.79 (1.00 = no squash towards the middle; below 1 the near answers are too far and the far ones too near), correlation 0.89
+
+== what other answers would score ==
+  how other ways of answering score at the held-out dots (median error; lower is better):
+    the network                                           10.7 %
+    every cell answered right (the median of its own dots)   0.0 %   100 % within 20 %; the best one answer per cell can do
+    picture row only (20 bands, fitted on the training dots)  17.2 %
+    picture column only (20 bands, fitted on the training dots)  55.6 %
+    one constant answer (1.8 m, the training dots' typical distance)  56.8 %
+    picture row only, fitted on these held-out dots       16.7 %   an upper bound for any rule that uses only the row
+
+== how much of the error is scale ==
+  the median error when the answers may be rescaled afterwards (a scale fix is one factor per group; it is not available to the network, it only shows how much of the error is scale):
+                                                  held-out    training frames
+    as the network answers                           10.7 %       8.4 %
+    one scale fix for the whole set                  10.6 %       8.4 %
+    one scale fix per recording                      10.5 %       8.2 %
+    one scale fix per frame                           8.6 %       7.4 %
+  the frames' own scale offsets (median answer / truth - 1, 353 held-out frames with at least 20 dots): 10th percentile -8.7 %, median -0.4 %, 90th +7.2 %, spread (standard deviation of ln) 0.061
+
+== recording by recording (held-out) ==
+  13 held-out recordings:
+    recording                          frames      dots   median err    bias   within 20   after its own scale fix
+    20261203_193305_fix1                   5    42,490     15.0 %   -3.3 %       60 %           14.4 %
+    20261203_184844_fix1                   5    41,049     14.0 %   -7.8 %       64 %           11.6 %
+    20261203_185601_fix1                   7    58,774     13.1 %   -6.3 %       65 %           12.3 %
+    20261203_191912_fix1                  10    84,980     13.0 %   -1.7 %       64 %           12.9 %
+    20261203_180639_fix1                   7    59,486     13.0 %   -4.2 %       67 %           11.6 %
+    20261203_181415_fix1                   5    42,490     12.6 %    0.4 %       62 %           12.6 %
+    20261201_175022_fix1                  35   297,047     12.4 %    0.7 %       67 %           12.5 %
+    20261201_101848_fix1                  16   134,640     12.4 %   -0.2 %       66 %           12.3 %
+    20261201_101750_fix1                   8    67,984     10.9 %    1.4 %       65 %           11.2 %
+    20261201_205713_fix1                  42   356,916     10.5 %    2.0 %       68 %           10.3 %
+    20261202_191339_fix1                 120 1,019,237     10.4 %   -1.3 %       70 %           10.3 %
+    20261203_170717_fix1                  49   413,513      9.4 %   -0.6 %       70 %            9.4 %
+    20261203_191340_fix1                  44   372,530      8.9 %    0.2 %       74 %            8.9 %
+  across recordings: median error from 8.9 % to 15.0 % (their median 12.4 %)
+  training frames: 47 recordings, median error from 6.1 % to 11.8 % (their median 8.8 %)
+
+== where in the picture ==
+  by picture row (top of the picture first):
+    rows (share of height)      dots   share   held-out err    bias   within 20    training err    bias
+      0 -  10 %             89,518    3.0 %      27.6 %   -12.7 %       38 %         23.7 %   -3.1 %
+     10 -  20 %            125,546    4.2 %      26.0 %    -9.7 %       39 %         21.3 %   -1.1 %
+     20 -  30 %            170,318    5.7 %      23.3 %    -8.1 %       43 %         19.2 %   -0.8 %
+     30 -  40 %            195,451    6.5 %      21.0 %    -5.7 %       48 %         17.1 %   -1.4 %
+     40 -  50 %            296,522    9.9 %      19.9 %    -1.9 %       50 %         14.0 %   -1.6 %
+     50 -  60 %            496,651   16.6 %      12.8 %     0.6 %       67 %          9.9 %    0.2 %
+     60 -  70 %            566,368   18.9 %       8.0 %     0.2 %       82 %          5.9 %    0.5 %
+     70 -  80 %            464,594   15.5 %       6.6 %     0.4 %       85 %          5.1 %    0.3 %
+     80 -  90 %            338,412   11.3 %       6.4 %     0.3 %       83 %          5.5 %    0.1 %
+     90 - 100 %            247,756    8.3 %       7.2 %    -0.4 %       80 %          6.6 %   -0.5 %
+
+  by picture column (left first):
+    columns (share of width)    dots   share   held-out err    bias   within 20    training err    bias
+      0 -  20 %            422,433   14.1 %      13.6 %    -0.1 %       62 %         12.1 %   -0.4 %
+     20 -  40 %            813,438   27.2 %       9.2 %     0.6 %       72 %          7.3 %    0.5 %
+     40 -  60 %            978,132   32.7 %       8.9 %    -0.4 %       75 %          6.3 %    0.2 %
+     60 -  80 %            562,643   18.8 %      12.3 %    -2.3 %       65 %          9.9 %   -1.0 %
+     80 - 100 %            214,490    7.2 %      18.3 %    -3.2 %       53 %         16.6 %   -0.2 %
+
+  held-out median error, rows (down) by columns (across):
+    rows \ columns     0-20 %   20-40 %   40-60 %   60-80 %   80-100%  
+      0-10 %           27.2     28.1     26.6     28.3     28.3  
+     10-20 %           27.6     26.6     24.2     25.6     28.3  
+     20-30 %           29.1     24.5     20.3     21.7     29.8  
+     30-40 %           30.6     19.1     17.4     23.3     31.3  
+     40-50 %           28.8     18.5     17.0     25.4     32.3  
+     50-60 %           16.9     10.7     10.8     17.9     25.0  
+     60-70 %           11.4      6.6      6.5     10.0     16.5  
+     70-80 %           10.0      5.6      5.3      7.3     12.3  
+     80-90 %            9.4      5.6      5.1      7.3      8.7  
+     90-100%            7.4      7.7      5.8      8.4      5.9  
+
+== alignment probe (held-out) ==
+  median error at 105,900 held-out dots when the map is read at an offset from the dot's own cell (cells of the network's map; down, right):
+    offset down \ right         -6      -4      -2      +0      +2      +4      +6
+          -6               15.7%   15.8%   15.8%   16.0%   16.1%   16.2%   16.4%
+          -4               13.0%   13.0%   13.1%   13.2%   13.3%   13.4%   13.6%
+          -2               11.2%   11.2%   11.2%   11.2%   11.2%   11.3%   11.5%
+          +0               10.9%   10.8%   10.7%   10.6%   10.6%   10.6%   10.7%
+          +2               11.9%   11.7%   11.6%   11.5%   11.4%   11.3%   11.3%
+          +4               13.7%   13.5%   13.3%   13.2%   13.1%   13.0%   13.0%
+          +6               15.8%   15.6%   15.4%   15.3%   15.2%   15.1%   15.0%
+  at the dot's own cell 10.6 %; the lowest is 10.6 % at +0 down and +2 right (0.0 points better)
+
+== trust levels ==
+  trust level of the dot's cell (how many dots it holds and how well they agree):
+    level            dots   share   held-out err    bias   within 20    training err
+    high         466,658   15.6 %       9.5 %    -1.6 %       76 %          6.4 %
+    middle     2,452,267   82.0 %      11.1 %    -0.3 %       67 %          9.0 %
+    low           72,211    2.4 %       7.7 %     0.0 %       84 %          6.7 %
+
+== worst frames (held-out) ==
+  the 10 held-out frames with the largest median error (of 353 with at least 20 dots), then the smallest:
+    frame id                          recording                       dots   median err    bias   median distance (m)
+    gim_20261201_101750_fix1_000789   20261201_101750_fix1            8498     32.2 %   11.5 %          1.4
+    gim_20261203_193305_fix1_000177   20261203_193305_fix1            8498     21.1 %   16.6 %          1.2
+    gim_20261201_101848_fix1_000186   20261201_101848_fix1            8498     20.1 %   -4.8 %          1.0
+    gim_20261203_185601_fix1_001901   20261203_185601_fix1            8498     18.4 %  -11.1 %          3.0
+    gim_20261201_175022_fix1_002770   20261201_175022_fix1            8498     18.2 %  -15.1 %          1.7
+    gim_20261203_170717_fix1_001374   20261203_170717_fix1            8498     17.9 %  -16.4 %          2.5
+    gim_20261201_101848_fix1_000754   20261201_101848_fix1            8498     17.8 %   16.7 %          1.1
+    gim_20261203_191912_fix1_000348   20261203_191912_fix1            8498     17.6 %    8.2 %          2.6
+    gim_20261202_191339_fix1_000018   20261202_191339_fix1            8498     17.6 %    7.2 %          1.5
+    gim_20261201_205713_fix1_002405   20261201_205713_fix1            8498     17.3 %   12.5 %          1.9
+    ...
+    gim_20261201_101750_fix1_000084   20261201_101750_fix1            8498      5.1 %    0.6 %          1.7
+    gim_20261203_170717_fix1_001183   20261203_170717_fix1            8498      5.1 %    2.3 %          1.5
+    gim_20261201_175022_fix1_001235   20261201_175022_fix1            8498      4.9 %   -1.2 %          1.5
+    gim_20261201_205713_fix1_002928   20261201_205713_fix1            8498      4.7 %    1.1 %          1.8
+    gim_20261203_191340_fix1_000723   20261203_191340_fix1            8405      3.3 %    0.5 %          1.4
+
+== the baseline (plain interpolation at the hidden dots) ==
+  plain interpolation at 499,007 hidden dots of 200 held-out frames (the network is not given any dots):
+    nearest dot     given 100 % of the other dots (~9980 per frame): median error 2.6 %, 87 % within 20 %, mean 0.23 m
+    nearest dot     given 10 % of the other dots (~998 per frame): median error 4.3 %, 80 % within 20 %, mean 0.35 m
+    nearest dot     given 1 % of the other dots (~100 per frame): median error 10.7 %, 67 % within 20 %, mean 0.56 m
+    4 nearest dots  given 100 % of the other dots (~9980 per frame): median error 2.9 %, 85 % within 20 %, mean 0.22 m
+    4 nearest dots  given 10 % of the other dots (~998 per frame): median error 4.7 %, 80 % within 20 %, mean 0.31 m
+    4 nearest dots  given 1 % of the other dots (~100 per frame): median error 9.7 %, 70 % within 20 %, mean 0.49 m
+
+== box by box ==
+  No held-out box has a confirmed distance, so there is nothing to compare box by box. Boxes with a distance picked in the Annotator, on frames held out here, would be.
+
+== calibration of the recordings ==
+  calibration gimble_calibration.json (fisheye lens, 640x480, id 0c1a8df9ab25): 0 depth images done again (0 from the raw points, 0 from the depth image alone)
+    WARNING recording 20261201_101750_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_101848_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_170406_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_171108_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_171703_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_171921_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_173142_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_173740_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_174341_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_174825_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_175022_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_203350_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_203607_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_204211_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_204924_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_205713_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261201_211325_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261202_164136_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261202_165605_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261202_185619_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261202_191339_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261202_194641_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261202_200200_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_165804_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_170353_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_170717_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_172202_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_173603_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_174617_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_174915_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_175107_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_175902_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_180639_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_181220_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_181415_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_181608_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_181850_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_182139_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_182450_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_183030_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_183253_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_183529_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_183842_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_184241_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_184600_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_184844_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_185230_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_185601_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_190055_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_190251_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_190905_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_191038_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_191340_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_191912_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_192149_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_192554_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_192831_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_193305_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_193429_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_193855_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_193907_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+    WARNING recording 20261203_194331_fix1: not corrected, its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m
+
+== the weights ==
+  cell weights are on: a cell with few dots, or dots that disagree, pulls less on the training (the held-out score is not weighted)
+    count: a cell with 2 dots or more is trusted fully, one with fewer in proportion (a cell with one dot: 0.50)
+    spread (farthest dot minus nearest, over the median of the cell): trust starts to fall above 2.2 % and is down to the floor at 7.1 %
+    floor 0.2: a cell with a dot never pulls less than 0.2 of a fully trusted one; the weights are scaled so that their average is 1
+    the 3,350,090 cells with dots in 300 training frames: high trust 313,623 (9 %), middle 2,989,518 (89 %), low 46,949 (1 %)
+
+== the distances of the dots ==
+  3,841,096 dots in 300 frames (12804 per frame)
+  distance of the dots: half within 1.8 m, 90 % within 5.9 m, 99 % within 9.2 m, the farthest 10.0 m
+  maximum range 10 m: about 0.0 % of the dots are at or beyond it and count as "10 m or more"
+
+== the camera ==
+  recording 20261201_101750_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_101848_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_170406_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_171108_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_171703_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_171921_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_173142_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_173740_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_174341_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_174825_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_175022_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_203350_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_203607_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_204211_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_204924_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_205713_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261201_211325_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261202_164136_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261202_165605_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261202_185619_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261202_191339_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261202_194641_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261202_200200_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_165804_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_170353_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_170717_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_172202_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_173603_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_174617_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_174915_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_175107_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_175902_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_180639_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_181220_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_181415_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_181608_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_181850_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_182139_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_182450_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_183030_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_183253_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_183529_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_183842_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_184241_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_184600_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_184844_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_185230_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_185601_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_190055_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_190251_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_190905_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_191038_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_191340_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_191912_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_192149_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_192554_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_192831_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_193305_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_193429_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_193855_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_193907_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded
+  recording 20261203_194331_fix1 was not brought to the calibration (its meta.json does not say camera_matrix, distortion, image_size, R_camera_from_lidar, t_camera_from_lidar_m): its depth images are used as recorded

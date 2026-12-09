@@ -1,0 +1,637 @@
+{
+ "settings": {
+  "max_error": 10.0,
+  "test_share": 15.0,
+  "folds": 5,
+  "rounds": 2,
+  "repeats": 3,
+  "train_pictures": 3000,
+  "val_pictures": 400,
+  "val_share": 20.0,
+  "stop_growth": 1.0,
+  "seed": 1,
+  "size": "k",
+  "epochs": 50,
+  "batch": 8,
+  "imgsz": 320,
+  "lr": 0.002,
+  "weight_decay": "aggressive",
+  "bins": 64,
+  "softness": 10,
+  "weights": true,
+  "cores": 0,
+  "every": 1,
+  "export": true,
+  "python": "",
+  "work_dir": ""
+ },
+ "data": "57,774 pictures in 62 recordings, read where they are in the Annotator project (nothing is copied)",
+ "range_m": 10.0,
+ "graded_pictures": 57774,
+ "pictures": 57774,
+ "test": {
+  "recordings": [
+   "20261201_101848_fix1",
+   "20261201_171108_fix1",
+   "20261201_173142_fix1",
+   "20261201_203607_fix1",
+   "20261202_185619_fix1",
+   "20261203_170353_fix1",
+   "20261203_174617_fix1",
+   "20261203_181608_fix1",
+   "20261203_182450_fix1",
+   "20261203_183030_fix1",
+   "20261203_190251_fix1",
+   "20261203_191038_fix1",
+   "20261203_193305_fix1",
+   "20261203_193429_fix1"
+  ],
+  "pictures": 8905
+ },
+ "folds": [
+  {
+   "recordings": [
+    "20261201_101750_fix1",
+    "20261201_173740_fix1",
+    "20261201_174341_fix1",
+    "20261202_191339_fix1",
+    "20261203_165804_fix1",
+    "20261203_181850_fix1",
+    "20261203_190055_fix1",
+    "20261203_192149_fix1",
+    "20261203_192554_fix1"
+   ],
+   "pictures": 9722
+  },
+  {
+   "recordings": [
+    "20261201_203350_fix1",
+    "20261201_205713_fix1",
+    "20261202_200200_fix1",
+    "20261203_181220_fix1",
+    "20261203_181415_fix1",
+    "20261203_183253_fix1",
+    "20261203_184600_fix1",
+    "20261203_185230_fix1",
+    "20261203_193907_fix1"
+   ],
+   "pictures": 9842
+  },
+  {
+   "recordings": [
+    "20261201_174825_fix1",
+    "20261201_204924_fix1",
+    "20261203_170717_fix1",
+    "20261203_175107_fix1",
+    "20261203_175902_fix1",
+    "20261203_180639_fix1",
+    "20261203_184844_fix1",
+    "20261203_191340_fix1",
+    "20261203_191912_fix1",
+    "20261203_192831_fix1"
+   ],
+   "pictures": 9838
+  },
+  {
+   "recordings": [
+    "20261201_171921_fix1",
+    "20261201_175022_fix1",
+    "20261202_164136_fix1",
+    "20261202_194641_fix1",
+    "20261203_183529_fix1",
+    "20261203_183842_fix1",
+    "20261203_184241_fix1",
+    "20261203_190905_fix1",
+    "20261203_193855_fix1",
+    "20261203_194331_fix1"
+   ],
+   "pictures": 9686
+  },
+  {
+   "recordings": [
+    "20261201_170406_fix1",
+    "20261201_171703_fix1",
+    "20261201_204211_fix1",
+    "20261201_211325_fix1",
+    "20261202_165605_fix1",
+    "20261203_172202_fix1",
+    "20261203_173603_fix1",
+    "20261203_174915_fix1",
+    "20261203_182139_fix1",
+    "20261203_185601_fix1"
+   ],
+   "pictures": 9781
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "graded": 48869,
+   "good": 16181,
+   "median_error": 0.11420371395457407,
+   "change": null
+  },
+  {
+   "round": 2,
+   "graded": 48869,
+   "good": 18661,
+   "median_error": 0.11069310844741415,
+   "change": 0.6458191706322229
+  }
+ ],
+ "good": {
+  "pictures": 18661,
+  "recordings": 47,
+  "train_pictures": 14735,
+  "train_recordings": 37,
+  "val_pictures": 3926,
+  "val_recordings": 10,
+  "share_of_graded": 0.38185761934969
+ },
+ "check": {
+  "A": {
+   "median_rel": [
+    0.11091895275245166,
+    0.11333321670379157,
+    0.1126069131358427
+   ],
+   "within_20": [
+    0.6808947220662549,
+    0.6835168444693992,
+    0.6787521055586749
+   ],
+   "picture_median": [
+    0.1101518998027563,
+    0.11267907638078413,
+    0.1116834419452033
+   ],
+   "picture_mean": [
+    0.11415176861668372,
+    0.11577779263435166,
+    0.11552222030891048
+   ],
+   "share_ok": [
+    0.38304323413812463,
+    0.35227400336889386,
+    0.3606962380685008
+   ],
+   "mean_median_rel": 0.11228636086402864,
+   "mean_within_20": 0.6810545573647763,
+   "bands": [
+    0.09274797906262756,
+    0.16086712824723173,
+    0.23812272060115566,
+    null
+   ],
+   "train_pictures": [
+    3000,
+    3000,
+    3000
+   ],
+   "best_epoch": [
+    32,
+    30,
+    27
+   ],
+   "graded": [
+    8905,
+    8905,
+    8905
+   ]
+  },
+  "B": {
+   "median_rel": [
+    0.11536386436766341,
+    0.11127051076897268,
+    0.11257590330294498
+   ],
+   "within_20": [
+    0.6721159460976979,
+    0.6766100505334082,
+    0.6797801796743402
+   ],
+   "picture_median": [
+    0.11585738768721704,
+    0.11070569016145523,
+    0.11206754057333274
+   ],
+   "picture_mean": [
+    0.12003076661142237,
+    0.11514845866005122,
+    0.11659014194548188
+   ],
+   "share_ok": [
+    0.3249859629421673,
+    0.38382930937675463,
+    0.3734980348119034
+   ],
+   "mean_median_rel": 0.11307009281319369,
+   "mean_within_20": 0.6761687254351488,
+   "bands": [
+    0.09424421743374363,
+    0.15975016282052232,
+    0.23174155334355506,
+    null
+   ],
+   "train_pictures": [
+    3000,
+    3000,
+    3000
+   ],
+   "best_epoch": [
+    19,
+    23,
+    32
+   ],
+   "graded": [
+    8905,
+    8905,
+    8905
+   ]
+  },
+  "pairs_b_better": 2,
+  "pairs": 3,
+  "improvement": -0.000783731949165048,
+  "spread_a": 0.0024142639513399095,
+  "spread_b": 0.00409335359869073
+ },
+ "easier": {
+  "rows": [
+   {
+    "what": "distance of the dots (m, median)",
+    "good": 1.746999979019165,
+    "not_good": 1.9850000143051147,
+    "all": 1.887000024318695
+   },
+   {
+    "what": "dots in the picture (median)",
+    "good": 11339.0,
+    "not_good": 13401.5,
+    "all": 12616.0
+   },
+   {
+    "what": "sharpness of the picture (median)",
+    "good": 897.8,
+    "not_good": 1037.5,
+    "all": 983.2
+   }
+  ],
+  "band_shares": {
+   "all": [
+    0.9309582762078209,
+    0.06867339212998015,
+    0.00036833166219894,
+    0.0
+   ],
+   "good": [
+    0.9663469267456192,
+    0.03327795938052623,
+    0.000375113873854563,
+    0.0
+   ]
+  },
+  "recordings": [
+   {
+    "recording": "20261201_101750_fix1",
+    "pictures": 283,
+    "graded": 283,
+    "good": 91,
+    "good_share": 0.3215547703180212
+   },
+   {
+    "recording": "20261201_170406_fix1",
+    "pictures": 1642,
+    "graded": 1642,
+    "good": 642,
+    "good_share": 0.3909866017052375
+   },
+   {
+    "recording": "20261201_171703_fix1",
+    "pictures": 687,
+    "graded": 687,
+    "good": 290,
+    "good_share": 0.42212518195050946
+   },
+   {
+    "recording": "20261201_171921_fix1",
+    "pictures": 2032,
+    "graded": 2032,
+    "good": 925,
+    "good_share": 0.4552165354330709
+   },
+   {
+    "recording": "20261201_173740_fix1",
+    "pictures": 1630,
+    "graded": 1630,
+    "good": 495,
+    "good_share": 0.30368098159509205
+   },
+   {
+    "recording": "20261201_174341_fix1",
+    "pictures": 776,
+    "graded": 776,
+    "good": 306,
+    "good_share": 0.3943298969072165
+   },
+   {
+    "recording": "20261201_174825_fix1",
+    "pictures": 841,
+    "graded": 841,
+    "good": 512,
+    "good_share": 0.6087990487514863
+   },
+   {
+    "recording": "20261201_175022_fix1",
+    "pictures": 1367,
+    "graded": 1367,
+    "good": 467,
+    "good_share": 0.34162399414776884
+   },
+   {
+    "recording": "20261201_203350_fix1",
+    "pictures": 544,
+    "graded": 544,
+    "good": 276,
+    "good_share": 0.5073529411764706
+   },
+   {
+    "recording": "20261201_204211_fix1",
+    "pictures": 532,
+    "graded": 532,
+    "good": 136,
+    "good_share": 0.2556390977443609
+   },
+   {
+    "recording": "20261201_204924_fix1",
+    "pictures": 2343,
+    "graded": 2343,
+    "good": 1326,
+    "good_share": 0.5659411011523687
+   },
+   {
+    "recording": "20261201_205713_fix1",
+    "pictures": 1679,
+    "graded": 1679,
+    "good": 787,
+    "good_share": 0.46873138773079215
+   },
+   {
+    "recording": "20261201_211325_fix1",
+    "pictures": 916,
+    "graded": 916,
+    "good": 224,
+    "good_share": 0.2445414847161572
+   },
+   {
+    "recording": "20261202_164136_fix1",
+    "pictures": 1652,
+    "graded": 1652,
+    "good": 248,
+    "good_share": 0.15012106537530268
+   },
+   {
+    "recording": "20261202_165605_fix1",
+    "pictures": 2178,
+    "graded": 2178,
+    "good": 599,
+    "good_share": 0.27502295684113864
+   },
+   {
+    "recording": "20261202_191339_fix1",
+    "pictures": 4766,
+    "graded": 4766,
+    "good": 1777,
+    "good_share": 0.37284934955937893
+   },
+   {
+    "recording": "20261202_194641_fix1",
+    "pictures": 2320,
+    "graded": 2320,
+    "good": 651,
+    "good_share": 0.2806034482758621
+   },
+   {
+    "recording": "20261202_200200_fix1",
+    "pictures": 4342,
+    "graded": 4342,
+    "good": 2471,
+    "good_share": 0.569092584062644
+   },
+   {
+    "recording": "20261203_165804_fix1",
+    "pictures": 914,
+    "graded": 914,
+    "good": 228,
+    "good_share": 0.24945295404814005
+   },
+   {
+    "recording": "20261203_170717_fix1",
+    "pictures": 1959,
+    "graded": 1959,
+    "good": 905,
+    "good_share": 0.4619703930576825
+   },
+   {
+    "recording": "20261203_172202_fix1",
+    "pictures": 2256,
+    "graded": 2256,
+    "good": 728,
+    "good_share": 0.32269503546099293
+   },
+   {
+    "recording": "20261203_173603_fix1",
+    "pictures": 881,
+    "graded": 881,
+    "good": 183,
+    "good_share": 0.20771850170261066
+   },
+   {
+    "recording": "20261203_174915_fix1",
+    "pictures": 338,
+    "graded": 338,
+    "good": 210,
+    "good_share": 0.621301775147929
+   },
+   {
+    "recording": "20261203_175107_fix1",
+    "pictures": 621,
+    "graded": 621,
+    "good": 151,
+    "good_share": 0.2431561996779388
+   },
+   {
+    "recording": "20261203_175902_fix1",
+    "pictures": 542,
+    "graded": 542,
+    "good": 157,
+    "good_share": 0.2896678966789668
+   },
+   {
+    "recording": "20261203_180639_fix1",
+    "pictures": 254,
+    "graded": 254,
+    "good": 41,
+    "good_share": 0.16141732283464566
+   },
+   {
+    "recording": "20261203_181220_fix1",
+    "pictures": 251,
+    "graded": 251,
+    "good": 61,
+    "good_share": 0.24302788844621515
+   },
+   {
+    "recording": "20261203_181415_fix1",
+    "pictures": 173,
+    "graded": 173,
+    "good": 5,
+    "good_share": 0.028901734104046242
+   },
+   {
+    "recording": "20261203_181850_fix1",
+    "pictures": 551,
+    "graded": 551,
+    "good": 257,
+    "good_share": 0.4664246823956443
+   },
+   {
+    "recording": "20261203_182139_fix1",
+    "pictures": 107,
+    "graded": 107,
+    "good": 48,
+    "good_share": 0.4485981308411215
+   },
+   {
+    "recording": "20261203_183253_fix1",
+    "pictures": 1304,
+    "graded": 1304,
+    "good": 765,
+    "good_share": 0.5866564417177914
+   },
+   {
+    "recording": "20261203_183529_fix1",
+    "pictures": 360,
+    "graded": 360,
+    "good": 54,
+    "good_share": 0.15
+   },
+   {
+    "recording": "20261203_183842_fix1",
+    "pictures": 423,
+    "graded": 423,
+    "good": 122,
+    "good_share": 0.28841607565011823
+   },
+   {
+    "recording": "20261203_184241_fix1",
+    "pictures": 740,
+    "graded": 740,
+    "good": 228,
+    "good_share": 0.3081081081081081
+   },
+   {
+    "recording": "20261203_184600_fix1",
+    "pictures": 460,
+    "graded": 460,
+    "good": 215,
+    "good_share": 0.4673913043478261
+   },
+   {
+    "recording": "20261203_184844_fix1",
+    "pictures": 181,
+    "graded": 181,
+    "good": 22,
+    "good_share": 0.12154696132596685
+   },
+   {
+    "recording": "20261203_185230_fix1",
+    "pictures": 314,
+    "graded": 314,
+    "good": 104,
+    "good_share": 0.33121019108280253
+   },
+   {
+    "recording": "20261203_185601_fix1",
+    "pictures": 244,
+    "graded": 244,
+    "good": 12,
+    "good_share": 0.04918032786885246
+   },
+   {
+    "recording": "20261203_190055_fix1",
+    "pictures": 42,
+    "graded": 42,
+    "good": 1,
+    "good_share": 0.023809523809523808
+   },
+   {
+    "recording": "20261203_190905_fix1",
+    "pictures": 244,
+    "graded": 244,
+    "good": 92,
+    "good_share": 0.3770491803278688
+   },
+   {
+    "recording": "20261203_191340_fix1",
+    "pictures": 1724,
+    "graded": 1724,
+    "good": 925,
+    "good_share": 0.5365429234338747
+   },
+   {
+    "recording": "20261203_191912_fix1",
+    "pictures": 366,
+    "graded": 366,
+    "good": 47,
+    "good_share": 0.1284153005464481
+   },
+   {
+    "recording": "20261203_192149_fix1",
+    "pictures": 230,
+    "graded": 230,
+    "good": 1,
+    "good_share": 0.004347826086956522
+   },
+   {
+    "recording": "20261203_192554_fix1",
+    "pictures": 530,
+    "graded": 530,
+    "good": 208,
+    "good_share": 0.39245283018867927
+   },
+   {
+    "recording": "20261203_192831_fix1",
+    "pictures": 1007,
+    "graded": 1007,
+    "good": 384,
+    "good_share": 0.381330685203575
+   },
+   {
+    "recording": "20261203_193855_fix1",
+    "pictures": 6,
+    "graded": 6,
+    "good": 0,
+    "good_share": 0.0
+   },
+   {
+    "recording": "20261203_193907_fix1",
+    "pictures": 775,
+    "graded": 775,
+    "good": 216,
+    "good_share": 0.2787096774193548
+   },
+   {
+    "recording": "20261203_194331_fix1",
+    "pictures": 542,
+    "graded": 542,
+    "good": 68,
+    "good_share": 0.12546125461254612
+   }
+  ],
+  "corr_sharpness": 0.11584703386779435,
+  "corr_dots": 0.4101291227912515,
+  "corr_distance": 0.22204209985853535
+ },
+ "seconds": 13897.060968875885,
+ "good_dataset": "E:\\school\\MAE 551\\Final Report\\Filter Test\\results\\20261208_065927_max10\\good_dataset"
+}

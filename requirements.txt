@@ -1,0 +1,8 @@
+# Installed by "1 Setup.bat" into the folder .venv.  PyTorch is installed first by the same .bat (the NVIDIA build when the computer has an NVIDIA GPU, else the CPU build).
+numpy
+pillow
+opencv-python
+PyQt6
+pandas
+matplotlib
+scipy

@@ -1,0 +1,378 @@
+{
+ "filter_test": {
+  "max15": {
+   "pictures": 155115,
+   "recordings": 74,
+   "graded": 131103,
+   "test_pictures": 24012,
+   "good": {
+    "pictures": 57774,
+    "recordings": 62,
+    "train_pictures": 43969,
+    "train_recordings": 49,
+    "val_pictures": 13805,
+    "val_recordings": 13,
+    "share_of_graded": 0.44067641472735175
+   },
+   "rounds": [
+    {
+     "round": 1,
+     "graded": 131103,
+     "good": 52470,
+     "median_error": 0.17006501869670193,
+     "change": null
+    },
+    {
+     "round": 2,
+     "graded": 131103,
+     "good": 57774,
+     "median_error": 0.16154907003799418,
+     "change": 0.4202020202020202
+    }
+   ],
+   "check": {
+    "pairs_b_better": 3,
+    "pairs": 3,
+    "improvement": 0.01069464346744825,
+    "spread_a": 0.008450531569046543,
+    "spread_b": 0.007363916854154912
+   },
+   "A_median_rel": [
+    0.1630234438547155,
+    0.15457291228566897,
+    0.16177440254178005
+   ],
+   "B_median_rel": [
+    0.1530563158718991,
+    0.1456923990177442,
+    0.14853811339017656
+   ],
+   "A_bands": [
+    0.1378294127725895,
+    0.19214497232658778,
+    0.3028140721646906,
+    null
+   ],
+   "B_bands": [
+    0.12866327074831294,
+    0.17724718425352293,
+    0.2768859668047751,
+    null
+   ],
+   "A_within_20": [
+    0.5751549566608639,
+    0.5855291318730668,
+    0.5746300786838006
+   ],
+   "B_within_20": [
+    0.5921819940719296,
+    0.603228691968888,
+    0.5947296461930937
+   ],
+   "seconds": 14237.864203214645,
+   "rank_corr_error_vs_sharpness_dots_distance": [
+    0.085,
+    0.332,
+    -0.155
+   ]
+  },
+  "max26": {
+   "pictures": 155115,
+   "recordings": 74,
+   "graded": 131103,
+   "test_pictures": 24012,
+   "good": {
+    "pictures": 103906,
+    "recordings": 62,
+    "train_pictures": 79709,
+    "train_recordings": 49,
+    "val_pictures": 24197,
+    "val_recordings": 13,
+    "share_of_graded": 0.7925524206158516
+   },
+   "rounds": [
+    {
+     "round": 1,
+     "graded": 131103,
+     "good": 103180,
+     "median_error": 0.17006501869670193,
+     "change": null
+    },
+    {
+     "round": 2,
+     "graded": 131103,
+     "good": 103906,
+     "median_error": 0.16500695614552724,
+     "change": 0.12068230277185502
+    }
+   ],
+   "check": {
+    "pairs_b_better": 3,
+    "pairs": 3,
+    "improvement": 0.0071852441148206325,
+    "spread_a": 0.008450531569046543,
+    "spread_b": 0.003151979771645552
+   },
+   "A_median_rel": [
+    0.1630234438547155,
+    0.15457291228566897,
+    0.16177440254178005
+   ],
+   "B_median_rel": [
+    0.15357686088028563,
+    0.15054309284288575,
+    0.1536950726145313
+   ],
+   "A_bands": [
+    0.1378294127725895,
+    0.19214497232658778,
+    0.3028140721646906,
+    null
+   ],
+   "B_bands": [
+    0.1307395879930056,
+    0.18233255983786092,
+    0.2914385500495332,
+    null
+   ],
+   "A_within_20": [
+    0.5751549566608639,
+    0.5855291318730668,
+    0.5746300786838006
+   ],
+   "B_within_20": [
+    0.5883962296664448,
+    0.5909567928903972,
+    0.5870387938031288
+   ],
+   "seconds": 23085.666581869125,
+   "rank_corr_error_vs_sharpness_dots_distance": [
+    0.075,
+    0.318,
+    -0.165
+   ]
+  },
+  "round1_median_error_percent": 17.01,
+  "round1_share_at_or_under_percent": {
+   "5": 0.22,
+   "10": 12.3,
+   "15": 40.04,
+   "20": 62.62,
+   "26": 78.71,
+   "30": 84.6,
+   "40": 91.82,
+   "50": 94.67
+  }
+ },
+ "networks": [
+  {
+   "file": "lidar_k_2026-12-06_0334_diagnostic.txt",
+   "trainer": "Speck Model V1",
+   "kind": "Speck",
+   "letter": "k",
+   "params": 78628,
+   "epochs_run": 30,
+   "epochs_planned": 30,
+   "best_epoch": 30,
+   "train_frames": 3133,
+   "held_frames": 393,
+   "split": "recordings, one in 40 trains, one in 80 is scored, 151,620 skipped",
+   "held_out": 16.9,
+   "within20": 55,
+   "bias": -1.4,
+   "training": 15.5,
+   "row_only": 22.3,
+   "constant": 54.5,
+   "fix_set": 16.7,
+   "fix_recording": 16.4,
+   "fix_frame": 13.5,
+   "slope_held": 0.67,
+   "slope_train": 0.7,
+   "bands": {
+    "0-2 m": {
+     "dots": 1571804,
+     "share": 54.1,
+     "median": 13.6,
+     "bias": 4.8,
+     "within20": 61
+    },
+    "2-5 m": {
+     "dots": 917345,
+     "share": 31.5,
+     "median": 16.9,
+     "bias": -3.5,
+     "within20": 57
+    },
+    "5-10 m": {
+     "dots": 417848,
+     "share": 14.4,
+     "median": 29.9,
+     "bias": -29.9,
+     "within20": 30
+    },
+    "10 m or more": {
+     "dots": 817,
+     "share": 0.0,
+     "median": 40.3,
+     "bias": -40.3,
+     "within20": 0
+    }
+   }
+  },
+  {
+   "file": "lidar_k_2026-12-06_0911_diagnostic (1000 epoch).txt",
+   "trainer": "Speck Model V2",
+   "kind": "Speck",
+   "letter": "k",
+   "params": 78628,
+   "epochs_run": 1000,
+   "epochs_planned": 1000,
+   "best_epoch": 331,
+   "train_frames": 3133,
+   "held_frames": 393,
+   "split": "recordings, one in 40 trains, one in 80 is scored, 151,620 skipped",
+   "held_out": 15.6,
+   "within20": 57,
+   "bias": 0.6,
+   "training": 12.5,
+   "row_only": 22.3,
+   "constant": 54.5,
+   "fix_set": 15.6,
+   "fix_recording": 15.4,
+   "fix_frame": 12.7,
+   "slope_held": 0.68,
+   "slope_train": 0.74,
+   "bands": {
+    "0-2 m": {
+     "dots": 1571804,
+     "share": 54.1,
+     "median": 13.1,
+     "bias": 6.6,
+     "within20": 62
+    },
+    "2-5 m": {
+     "dots": 917345,
+     "share": 31.5,
+     "median": 15.0,
+     "bias": -0.9,
+     "within20": 61
+    },
+    "5-10 m": {
+     "dots": 417848,
+     "share": 14.4,
+     "median": 27.2,
+     "bias": -26.6,
+     "within20": 36
+    },
+    "10 m or more": {
+     "dots": 817,
+     "share": 0.0,
+     "median": 40.0,
+     "bias": -40.0,
+     "within20": 0
+    }
+   }
+  },
+  {
+   "file": "lidar_s_2026-12-08_0314_diagnostic.txt",
+   "trainer": "Small V1",
+   "kind": "Small",
+   "letter": "s",
+   "params": 2796088,
+   "epochs_run": 40,
+   "epochs_planned": 40,
+   "best_epoch": 18,
+   "train_frames": 4006,
+   "held_frames": 612,
+   "split": "recordings, one in 20 trains, one in 40 is scored, 99,288 skipped",
+   "held_out": 14.1,
+   "within20": 61,
+   "bias": 0.8,
+   "training": 10.7,
+   "row_only": 20.7,
+   "constant": 56.9,
+   "fix_set": 14.1,
+   "fix_recording": 13.6,
+   "fix_frame": 11.0,
+   "slope_held": 0.74,
+   "slope_train": 0.76,
+   "bands": {
+    "0-2 m": {
+     "dots": 1526779,
+     "share": 51.0,
+     "median": 10.9,
+     "bias": 5.1,
+     "within20": 68
+    },
+    "2-5 m": {
+     "dots": 984605,
+     "share": 32.9,
+     "median": 15.7,
+     "bias": 0.2,
+     "within20": 59
+    },
+    "5-10 m": {
+     "dots": 484070,
+     "share": 16.2,
+     "median": 23.0,
+     "bias": -20.4,
+     "within20": 44
+    }
+   }
+  },
+  {
+   "file": "lidar_t_2026-12-06_0321_diagnostic.txt",
+   "trainer": "Tiny Model V1",
+   "kind": "Tiny",
+   "letter": "t",
+   "params": 312168,
+   "epochs_run": 30,
+   "epochs_planned": 30,
+   "best_epoch": 25,
+   "train_frames": 3133,
+   "held_frames": 393,
+   "split": "recordings, one in 40 trains, one in 80 is scored, 151,620 skipped",
+   "held_out": 15.1,
+   "within20": 59,
+   "bias": 0.0,
+   "training": 12.4,
+   "row_only": 22.3,
+   "constant": 54.5,
+   "fix_set": 15.1,
+   "fix_recording": 14.9,
+   "fix_frame": 12.1,
+   "slope_held": 0.72,
+   "slope_train": 0.77,
+   "bands": {
+    "0-2 m": {
+     "dots": 1571804,
+     "share": 54.1,
+     "median": 12.5,
+     "bias": 4.7,
+     "within20": 63
+    },
+    "2-5 m": {
+     "dots": 917345,
+     "share": 31.5,
+     "median": 16.1,
+     "bias": -1.9,
+     "within20": 58
+    },
+    "5-10 m": {
+     "dots": 417848,
+     "share": 14.4,
+     "median": 22.9,
+     "bias": -20.5,
+     "within20": 44
+    },
+    "10 m or more": {
+     "dots": 817,
+     "share": 0.0,
+     "median": 34.1,
+     "bias": -34.1,
+     "within20": 10
+    }
+   }
+  }
+ ]
+}

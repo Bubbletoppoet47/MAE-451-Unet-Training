@@ -1,0 +1,114 @@
+FILTER TEST
+===========
+
+Data: 155,146 pictures in 74 recordings, read where they are in the Annotator project (nothing is copied); 31 cannot be used (a file is missing, or fewer than 20 dots); 155,115 can be graded.
+Maximum error for a picture to count as good: 15 %.  Network: Speck, 50 epochs, picture 320 px wide, answers up to 10 m.
+
+THE GROUPS
+  Test group (never trained on, never filtered with): 12 recordings, 24,012 pictures.
+  Fold 1: 13 recordings, 26,106 pictures.
+  Fold 2: 12 recordings, 26,083 pictures.
+  Fold 3: 12 recordings, 26,221 pictures.
+  Fold 4: 13 recordings, 26,540 pictures.
+  Fold 5: 12 recordings, 26,153 pictures.
+
+THE GOOD SET GROWING
+  Each picture is graded by a new network that never saw its recording.
+  Round 1: 52,470 of 131,103 pictures are good (40.0 %); the median error of all graded pictures was 17.0 %.
+  Round 2: 57,774 of 131,103 pictures are good (44.1 %); the median error of all graded pictures was 16.2 %; 42.0 % of the good set changed.
+  The good set: 57,774 pictures in 62 recordings (44.1 % of the graded pictures).
+  Good training: 43,969 pictures in 49 recordings.  Good validation: 13,805 pictures in 13 recordings.
+
+DOES FILTERING HELP?  (scored on the test group, which neither model saw)
+  A = networks trained on random pictures; B = networks trained on the good pictures; 3 of each, the same number of pictures, from the same recordings.
+  A (random pictures):  median error at the dots 16.0 %   within 20 %: 58 %   pictures at or under 15 %: 50 %   (each model: 16.3 %, 15.5 %, 16.2 %)
+  B (good pictures):  median error at the dots 14.9 %   within 20 %: 60 %   pictures at or under 15 %: 55 %   (each model: 15.3 %, 14.6 %, 14.9 %)
+  B was better than A in 3 of 3 pairs, by 1.1 points of median error on average; the models of one kind differ by up to 0.8 points among themselves.
+  By distance (median error, A against B):
+    0 to 3 m         13.8 %    12.9 %
+    3 to 6 m         19.2 %    17.7 %
+    6 to 12 m        30.3 %    27.7 %
+    12 m and more         -         -
+
+IS THE GOOD SET JUST THE EASY PICTURES?  (graded pictures: good against not good)
+  distance of the dots (m, median)   good      1.9   not good      1.8   all      1.8
+  dots in the picture (median)       good  12488.0   not good  14381.0   all  13548.0
+  sharpness of the picture (median)  good   1007.2   not good   1129.3   all   1091.3
+  Share of the pictures by distance (all graded / good):
+    0 to 3 m         92 %    94 %
+    3 to 6 m          7 %     6 %
+    6 to 12 m         0 %     0 %
+    12 m and more     0 %     0 %
+  Rank correlation of a picture's error with its sharpness: +0.09  (0 = unrelated)
+  Rank correlation of a picture's error with its number of dots: +0.33  (0 = unrelated)
+  Rank correlation of a picture's error with its distance: -0.16  (0 = unrelated)
+
+RECORDINGS  (good share of the graded pictures)
+  20261201_101750         860 pictures     33 % good
+  20261201_101848       1,290 pictures     47 % good
+  20261201_170406       3,074 pictures     53 % good
+  20261201_171108       2,577 pictures     51 % good
+  20261201_171703         996 pictures     69 % good
+  20261201_171921       3,387 pictures     60 % good
+  20261201_173142       2,439 pictures      6 % good
+  20261201_173740       2,574 pictures     63 % good
+  20261201_174341       1,989 pictures     39 % good
+  20261201_174825       1,257 pictures     67 % good
+  20261201_175022       4,003 pictures     34 % good
+  20261201_203350         772 pictures     70 % good
+  20261201_203607       1,177 pictures     67 % good
+  20261201_204211       1,496 pictures     36 % good
+  20261201_204924       3,435 pictures     68 % good
+  20261201_205713       3,169 pictures     53 % good
+  20261201_211325       1,379 pictures     66 % good
+  20261202_164136       6,348 pictures     26 % good
+  20261202_165605       8,434 pictures     26 % good
+  20261202_185619       3,052 pictures     30 % good
+  20261202_191339       7,416 pictures     64 % good
+  20261202_194641       5,361 pictures     43 % good
+  20261202_200200       7,178 pictures     60 % good
+  20261203_165804       2,444 pictures     37 % good
+  20261203_170353       1,169 pictures     37 % good
+  20261203_170717       4,585 pictures     43 % good
+  20261203_172202       4,537 pictures     50 % good
+  20261203_173603       1,623 pictures     54 % good
+  20261203_174617         778 pictures     78 % good
+  20261203_174915         550 pictures     61 % good
+  20261203_175107       1,339 pictures     46 % good
+  20261203_175902       1,492 pictures     36 % good
+  20261203_180639         841 pictures     30 % good
+  20261203_181220         812 pictures     31 % good
+  20261203_181415         728 pictures     24 % good
+  20261203_181608       1,152 pictures     55 % good
+  20261203_181850       1,275 pictures     43 % good
+  20261203_182139       1,395 pictures      8 % good
+  20261203_182450         871 pictures     38 % good
+  20261203_183030         926 pictures     42 % good
+  20261203_183253       2,170 pictures     60 % good
+  20261203_183529       1,344 pictures     27 % good
+  20261203_183842       1,442 pictures     29 % good
+  20261203_184241       1,355 pictures     55 % good
+  20261203_184600       1,020 pictures     45 % good
+  20261203_184844       1,525 pictures     12 % good
+  20261203_185230       1,437 pictures     22 % good
+  20261203_185601       2,147 pictures     11 % good
+  20261203_190055         480 pictures      9 % good
+  20261203_190251       2,342 pictures     59 % good
+  20261203_190905         934 pictures     26 % good
+  20261203_191038       1,142 pictures     42 % good
+  20261203_191340       2,416 pictures     71 % good
+  20261203_191912         922 pictures     40 % good
+  20261203_192149         583 pictures     39 % good
+  20261203_192554       1,132 pictures     47 % good
+  20261203_192831       1,917 pictures     53 % good
+  20261203_193305         555 pictures     36 % good
+  20261203_193429       1,668 pictures     39 % good
+  20261203_193855          39 pictures     15 % good
+  20261203_193907       1,712 pictures     45 % good
+  20261203_194331       2,641 pictures     21 % good
+
+NOTES
+  - Round 1 is clean: every picture is graded by a network that never saw its recording.  In round 2 and later the networks train on pictures chosen by round 1's networks, some of which had
+    seen the recording being graded, so those grades can be a little too kind.  The check above does not depend on this: the test group was never part of any of it.
+  - The depth images are used as they are in the dataset (the Trainer's calibration step is not applied).
+  - Took 3 h 57 min.

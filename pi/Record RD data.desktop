@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Gimble - Record RD data
+Comment=R&D: raw camera + LiDAR + IMU, saved to rd_dataset/ for offline processing on the PC
+Exec=bash -c 'S=$(find /media /mnt /run/media "$HOME" -maxdepth 6 -ipath "*/app/gimble_rd_record.py" -not -ipath "*/old/*" 2>/dev/null | head -n1); if [ -n "$S" ]; then cd "$(dirname "$S")/.." && mkdir -p logs && python3 "$S" 2>>logs/gimble_log.txt; else DISPLAY=:0 xmessage "Could not find the R&D recorder (app/gimble_rd_record.py) on any drive. Is the thumb drive plugged in?" 2>/dev/null; fi'
+Icon=media-record
+Terminal=false
+Categories=Utility;

@@ -1,0 +1,244 @@
+LiDAR network diagnostic
+made 2026-12-06 09:11
+
+Trainer:                  Speck Model V2
+network:                  Speck (k), 78,628 parameters
+picture fed to it:        320 x 240 (recordings 640 x 480), maximum range 10 m
+answers with:             64 distance ranges, credit bell 0.1 wide (in ln distance)
+trust weights:            on
+weight decay:             aggressive (0.05)
+learning rate (peak):     0.002
+batch:                    8
+seed:                     12
+epochs:                   1000 run of 1000, best epoch 331
+frames:                   3,133 training, 393 held out
+split:                    recordings, one in 40 trains, one in 80 is scored, 151,620 skipped
+held-out dots read:       2,907,814 (370 frames thinned to at most 7,633 dots each)
+training dots read:       2,897,945 in 300 frames (243 thinned to at most 10,000 dots each)
+training pictures:        mirrored left-right half of the time; distortions on, 60 % of the pictures are changed, new changes every time a picture is used (the built-in small colour change is replaced by these) changes: haze 0.00 to 0.40; brightness 0.60 to 1.40; contrast 0.70 to 1.30; colour 0.60 to 1.40; blur radius 0.0 to 1.5 px (on 50 % of the changed pictures); noise 0.0 to 12.0
+device:                   cuda, PyTorch 2.6.0+cu124
+best epoch's scores:      held out 16.5 %, training frames 12.8 %
+
+How to read this: every error is relative, |answer - truth| / truth, with both held between 0.3 m and the maximum range, as the score is made; nothing is weighted.
+The held-out numbers are at all the dots of the held-out frames, like the epoch lines of the log (the verdict at the end of the log uses a fifth of them, the hidden ones).
+'bias' is the median of (answer - truth) / truth: below 0 the answers are too near, above 0 too far.  The network is the best epoch's, the one the model file holds.
+
+== key numbers ==
+  held-out median error 15.6 % (57 % of dots within 20 %), bias 0.6 %; training frames 12.5 %
+  the best a one-answer-per-cell network could do on these held-out dots: 0.0 %
+  a rule that knows only the picture row: 22.3 %; one constant answer: 54.5 %
+  with a scale fix: whole set 15.6 %, per recording 15.4 %, per frame 12.7 %
+  slope of ln(answer) on ln(truth): held-out 0.68, training 0.74 (1.00 = no squash)
+  alignment probe: the lowest error is +0 down and +0 right, 0.0 points better than at the dot's own cell
+  the picture row band with the largest error: 0 - 10 % of the height
+
+== epochs ==
+  epoch      loss   held-out   training   gap (pts)   within 20 (held / train)   learning rate (share of its peak)
+      1    4.2008     52.2 %     52.7 %      -0.5    17 % /  17 %               0.04
+      2    4.1461     42.2 %     42.2 %      -0.0    26 % /  25 %               0.04
+      3    4.0650     37.2 %     37.0 %      +0.2    32 % /  32 %               0.04
+     31    3.3410     20.0 %     18.9 %      +1.1    50 % /  52 %               0.14
+     61    3.2228     17.7 %     15.7 %      +2.0    54 % /  58 %               0.38
+     91    3.1796     17.2 %     14.4 %      +2.8    54 % /  60 %               0.68
+    121    3.1568     17.2 %     14.1 %      +3.1    54 % /  60 %               0.91
+    151    3.1489     17.2 %     14.2 %      +3.0    55 % /  60 %               1.00
+    181    3.1370     17.8 %     15.2 %      +2.6    53 % /  58 %               1.00
+    211    3.1298     17.8 %     13.5 %      +4.3    54 % /  62 %               0.99
+    241    3.1190     18.8 %     14.9 %      +3.9    52 % /  60 %               0.97
+    271    3.1087     30.0 %     24.7 %      +5.4    36 % /  43 %               0.95
+    301    3.1061     21.9 %     17.6 %      +4.2    47 % /  54 %               0.92
+    331    3.1005     16.5 %     12.8 %      +3.7    56 % /  63 %               0.89   <- best
+    361    3.0937     18.0 %     13.8 %      +4.2    54 % /  63 %               0.86
+    391    3.0850     17.6 %     12.9 %      +4.7    55 % /  64 %               0.81
+    421    3.0817     20.7 %     16.8 %      +3.8    49 % /  57 %               0.77
+    451    3.0727     17.7 %     12.7 %      +5.0    54 % /  63 %               0.72
+    481    3.0614     17.7 %     12.8 %      +4.9    54 % /  64 %               0.67
+    511    3.0552     17.5 %     12.1 %      +5.3    54 % /  66 %               0.62
+    541    3.0412     16.7 %     11.4 %      +5.2    55 % /  66 %               0.56
+    571    3.0379     17.1 %     11.7 %      +5.4    55 % /  66 %               0.51
+    601    3.0272     16.8 %     10.9 %      +5.9    55 % /  67 %               0.45
+    631    3.0178     18.9 %     13.0 %      +5.9    52 % /  64 %               0.40
+    661    3.0056     16.9 %     10.2 %      +6.7    55 % /  69 %               0.34
+    691    2.9857     18.5 %     12.2 %      +6.4    53 % /  67 %               0.29
+    721    2.9779     18.1 %     11.5 %      +6.6    54 % /  69 %               0.24
+    751    2.9629     17.2 %      9.8 %      +7.4    55 % /  70 %               0.20
+    781    2.9455     17.9 %     10.6 %      +7.3    54 % /  71 %               0.16
+    811    2.9368     17.2 %      9.7 %      +7.5    55 % /  72 %               0.12
+    841    2.9242     17.3 %      9.6 %      +7.8    55 % /  73 %               0.08
+    871    2.9084     17.4 %      9.3 %      +8.1    55 % /  74 %               0.06
+    901    2.8980     17.3 %      8.6 %      +8.7    55 % /  74 %               0.03
+    931    2.8866     17.2 %      8.4 %      +8.7    55 % /  75 %               0.02
+    961    2.8830     17.3 %      8.4 %      +8.9    55 % /  75 %               0.01
+    991    2.8793     17.3 %      8.3 %      +9.0    55 % /  75 %               0.00
+    998    2.8790     17.1 %      8.1 %      +9.0    55 % /  75 %               0.00
+    999    2.8781     17.4 %      8.5 %      +8.9    55 % /  75 %               0.00
+   1000    2.8819     17.2 %      8.2 %      +9.0    55 % /  75 %               0.00
+  (1000 epochs; one epoch in 30 is shown, with the first and last three and the best)
+held-out: lowest 16.5 % at epoch 331, last 17.2 %, mean of the last 5 17.3 %, change over the last 10 epochs -0.1 points
+training frames: first 52.7 %, last 8.2 %, change over the last 10 epochs -0.1 points
+gap (held-out minus training): first -0.5 points, last 9.0 points
+epochs run 1000 of 1000; the learning rate at the last epoch was 0.00 of its peak
+
+== overall ==
+                      dots   median    mean     p75     p90   within 10   within 20   bias    too far
+  held-out         2,907,814   15.6 %  39.6 %  38.8 %  92.2 %       36 %       57 %    0.6 %      51 %
+  training frames  2,897,945   12.5 %  32.2 %  30.4 %  72.5 %       43 %       64 %    1.5 %      54 %
+(370 held-out frames had more dots than the cap (7,633 a frame) and were thinned evenly; the numbers above are for the dots kept)
+(243 training frames had more dots than the cap (10,000 a frame) and were thinned evenly; the numbers above are for the dots kept)
+
+== error by labelled distance ==
+  held-out:
+    labelled distance        dots   share   median err    bias   within 20   median answer (m)   p10 - p90 of answers (m)
+    0-2 m              1,571,804   54.1 %     13.1 %    6.6 %       62 %           1.28            0.77 -   2.52
+    2-5 m                917,345   31.5 %     15.0 %   -0.9 %       61 %           3.03            2.04 -   4.93
+    5-10 m               417,848   14.4 %     27.2 %  -26.6 %       36 %           5.03            3.11 -   6.89
+    10 m or more             817    0.0 %     40.0 %  -40.0 %        0 %           6.00            3.45 -   7.02
+    slope of ln(answer) on ln(truth) 0.68 (1.00 = no squash towards the middle; below 1 the near answers are too far and the far ones too near), correlation 0.82
+  training frames:
+    labelled distance        dots   share   median err    bias   within 20   median answer (m)   p10 - p90 of answers (m)
+    0-2 m              1,560,152   53.8 %     10.5 %    5.4 %       66 %           1.26            0.75 -   2.28
+    2-5 m                934,641   32.3 %     12.1 %    1.2 %       68 %           3.08            2.14 -   4.71
+    5-10 m               402,377   13.9 %     22.7 %  -21.9 %       44 %           5.41            3.52 -   7.01
+    10 m or more             775    0.0 %     33.6 %  -33.6 %        0 %           6.64            3.60 -   7.04
+    slope of ln(answer) on ln(truth) 0.74 (1.00 = no squash towards the middle; below 1 the near answers are too far and the far ones too near), correlation 0.87
+
+== what other answers would score ==
+  how other ways of answering score at the held-out dots (median error; lower is better):
+    the network                                           15.6 %
+    every cell answered right (the median of its own dots)   0.0 %   99 % within 20 %; the best one answer per cell can do
+    picture row only (20 bands, fitted on the training dots)  22.3 %
+    picture column only (20 bands, fitted on the training dots)  54.1 %
+    one constant answer (1.8 m, the training dots' typical distance)  54.5 %
+    picture row only, fitted on these held-out dots       21.9 %   an upper bound for any rule that uses only the row
+
+== how much of the error is scale ==
+  the median error when the answers may be rescaled afterwards (a scale fix is one factor per group; it is not available to the network, it only shows how much of the error is scale):
+                                                  held-out    training frames
+    as the network answers                           15.6 %      12.5 %
+    one scale fix for the whole set                  15.6 %      12.6 %
+    one scale fix per recording                      15.4 %      12.1 %
+    one scale fix per frame                          12.7 %      11.1 %
+  the frames' own scale offsets (median answer / truth - 1, 388 held-out frames with at least 20 dots): 10th percentile -12.0 %, median -0.1 %, 90th +17.8 %, spread (standard deviation of ln) 0.168
+
+== recording by recording (held-out) ==
+  12 held-out recordings:
+    recording                          frames      dots   median err    bias   within 20   after its own scale fix
+    20261203_181415                        9    68,697     21.0 %   -2.5 %       49 %           21.1 %
+    20261202_165605                      106   803,260     20.5 %    2.3 %       49 %           20.5 %
+    20261203_194055                        2    15,266     19.9 %    2.6 %       50 %           19.3 %
+    20261203_180639                       11    77,263     18.9 %   -5.3 %       52 %           16.8 %
+    20261203_175902                       18   137,394     18.6 %   -3.3 %       52 %           17.6 %
+    20261201_101750                       11    75,266     16.2 %    6.1 %       58 %           14.8 %
+    20261203_181850                       15   114,495     16.0 %    1.3 %       57 %           15.8 %
+    20261203_192831                       24   175,474     15.3 %    1.9 %       59 %           15.2 %
+    20261201_171703                       12    91,596     14.9 %    6.8 %       60 %           13.5 %
+    20261201_173740                       33   244,894     13.5 %    1.7 %       63 %           13.4 %
+    20261203_163511                       54   399,676     13.1 %    0.8 %       63 %           13.1 %
+    20261202_191339                       93   704,533     12.5 %   -1.6 %       64 %           12.4 %
+  across recordings: median error from 12.5 % to 21.0 % (their median 16.1 %)
+  training frames: 60 recordings, median error from 8.1 % to 76.3 % (their median 12.8 %)
+
+== where in the picture ==
+  by picture row (top of the picture first):
+    rows (share of height)      dots   share   held-out err    bias   within 20    training err    bias
+      0 -  10 %             92,325    3.2 %      36.7 %     8.3 %       30 %         28.4 %   10.7 %
+     10 -  20 %            133,737    4.6 %      35.1 %    10.1 %       31 %         26.2 %    9.0 %
+     20 -  30 %            183,094    6.3 %      30.9 %     4.4 %       34 %         24.3 %    3.3 %
+     30 -  40 %            235,069    8.1 %      31.8 %    -4.6 %       31 %         23.8 %   -6.2 %
+     40 -  50 %            353,685   12.2 %      27.7 %    -3.1 %       38 %         20.7 %   -4.2 %
+     50 -  60 %            448,085   15.4 %      18.2 %     0.1 %       53 %         14.1 %    2.6 %
+     60 -  70 %            484,107   16.6 %      11.0 %     2.2 %       71 %          8.8 %    3.5 %
+     70 -  80 %            425,453   14.6 %       9.0 %     1.0 %       77 %          7.3 %    1.8 %
+     80 -  90 %            320,295   11.0 %       8.8 %     0.6 %       77 %          7.5 %    1.2 %
+     90 - 100 %            231,964    8.0 %      10.2 %    -1.9 %       75 %          9.1 %   -1.3 %
+
+  by picture column (left first):
+    columns (share of width)    dots   share   held-out err    bias   within 20    training err    bias
+      0 -  20 %            353,102   12.1 %      17.8 %     3.1 %       54 %         14.8 %    2.7 %
+     20 -  40 %            756,869   26.0 %      14.1 %     2.8 %       61 %         10.8 %    2.6 %
+     40 -  60 %          1,008,490   34.7 %      13.5 %    -1.8 %       62 %         10.6 %   -0.5 %
+     60 -  80 %            559,084   19.2 %      18.0 %     1.0 %       53 %         14.7 %    2.5 %
+     80 - 100 %            230,269    7.9 %      24.1 %     2.4 %       44 %         21.6 %    5.2 %
+
+  held-out median error, rows (down) by columns (across):
+    rows \ columns     0-20 %   20-40 %   40-60 %   60-80 %   80-100%  
+      0-10 %           31.1     34.2     34.3     44.3     42.9  
+     10-20 %           33.0     32.1     31.6     41.5     43.0  
+     20-30 %           32.8     29.0     27.3     34.7     39.7  
+     30-40 %           35.3     29.6     29.2     34.5     40.9  
+     40-50 %           31.0     25.4     25.7     32.1     37.7  
+     50-60 %           22.0     16.0     15.6     23.1     29.9  
+     60-70 %           14.8     10.4      8.6     12.9     20.2  
+     70-80 %           12.7      8.1      7.2     10.0     15.6  
+     80-90 %           11.9      8.3      7.0      9.2     13.4  
+     90-100%            9.1     10.6      9.9     11.0     10.4  
+
+== alignment probe (held-out) ==
+  median error at 116,289 held-out dots when the map is read at an offset from the dot's own cell (cells of the network's map; down, right):
+    offset down \ right         -6      -4      -2      +0      +2      +4      +6
+          -6               19.5%   19.5%   19.6%   19.6%   19.7%   19.8%   19.9%
+          -4               17.5%   17.5%   17.5%   17.6%   17.6%   17.7%   17.8%
+          -2               16.3%   16.2%   16.2%   16.2%   16.2%   16.3%   16.4%
+          +0               15.9%   15.8%   15.8%   15.7%   15.7%   15.8%   15.8%
+          +2               16.3%   16.2%   16.1%   16.1%   16.0%   16.1%   16.1%
+          +4               17.4%   17.3%   17.2%   17.1%   17.1%   17.1%   17.1%
+          +6               18.7%   18.6%   18.6%   18.5%   18.5%   18.5%   18.5%
+  at the dot's own cell 15.7 %; the lowest is 15.7 % at +0 down and +0 right (the same place)
+
+== trust levels ==
+  trust level of the dot's cell (how many dots it holds and how well they agree):
+    level            dots   share   held-out err    bias   within 20    training err
+    high         602,150   20.7 %      14.6 %    -1.9 %       61 %         10.7 %
+    middle     2,251,982   77.4 %      15.7 %     1.1 %       57 %         13.0 %
+    low           53,682    1.8 %      55.3 %    38.9 %       37 %         52.7 %
+
+== worst frames (held-out) ==
+  the 10 held-out frames with the largest median error (of 388 with at least 20 dots), then the smallest:
+    frame id                          recording                       dots   median err    bias   median distance (m)
+    gim_20261202_165605_000801        20261202_165605                 7633    195.3 %  195.3 %          1.9
+    gim_20261203_163511_001041        20261203_163511                 7633    150.0 %  150.0 %          0.6
+    gim_20261202_165605_005761        20261202_165605                 7633    105.0 %  105.0 %          0.8
+    gim_20261202_165605_000881        20261202_165605                 7633     93.3 %   93.3 %          1.5
+    gim_20261202_165605_005601        20261202_165605                 7633     76.8 %   76.8 %          0.8
+    gim_20261202_165605_002161        20261202_165605                 7633     75.5 %   75.5 %          0.8
+    gim_20261203_175902_000321        20261203_175902                 7633     69.5 %   68.5 %          1.0
+    gim_20261203_163511_002241        20261203_163511                 7633     61.7 %   61.7 %          1.2
+    gim_20261203_163511_002401        20261203_163511                 7633     59.9 %   59.4 %          1.3
+    gim_20261202_165605_007201        20261202_165605                 7633     59.3 %   55.1 %          1.2
+    ...
+    gim_20261203_163511_002641        20261203_163511                 6434      5.5 %   -1.2 %          1.3
+    gim_20261203_163511_002961        20261203_163511                 7633      5.2 %    0.9 %          1.5
+    gim_20261202_165605_006161        20261202_165605                 7633      5.1 %   -2.1 %          1.9
+    gim_20261203_163511_002801        20261203_163511                 6790      4.8 %    3.2 %          1.2
+    gim_20261202_165605_005921        20261202_165605                 7633      4.2 %    0.5 %          1.7
+
+== the baseline (plain interpolation at the hidden dots) ==
+  plain interpolation at 524,119 hidden dots of 199 held-out frames (the network is not given any dots):
+    nearest dot     given 100 % of the other dots (~10535 per frame): median error 2.7 %, 81 % within 20 %, mean 0.28 m
+    nearest dot     given 10 % of the other dots (~1053 per frame): median error 4.1 %, 80 % within 20 %, mean 0.34 m
+    nearest dot     given 1 % of the other dots (~105 per frame): median error 9.7 %, 69 % within 20 %, mean 0.52 m
+    4 nearest dots  given 100 % of the other dots (~10535 per frame): median error 3.2 %, 81 % within 20 %, mean 0.26 m
+    4 nearest dots  given 10 % of the other dots (~1053 per frame): median error 4.5 %, 79 % within 20 %, mean 0.31 m
+    4 nearest dots  given 1 % of the other dots (~105 per frame): median error 9.0 %, 71 % within 20 %, mean 0.46 m
+
+== box by box ==
+  No held-out box has a confirmed distance, so there is nothing to compare box by box. Boxes with a distance picked in the Annotator, on frames held out here, would be.
+
+== calibration of the recordings ==
+  calibration gimble_calibration.json (fisheye lens, 640x480, id 0c1a8df9ab25): 3,526 depth images done again (0 from the raw points, 3,526 from the depth image alone), 45,315,485 of 46,987,796 dots placed
+    from the depth image alone: 37,791,932 of 46,987,796 dots (80 %) sat where the first lens model gives two directions the same pixel, so some of them may have been in the wrong place before and still are
+
+== the weights ==
+  cell weights are on: a cell with few dots, or dots that disagree, pulls less on the training (the held-out score is not weighted)
+    count: a cell with 2 dots or more is trusted fully, one with fewer in proportion (a cell with one dot: 0.50)
+    spread (farthest dot minus nearest, over the median of the cell): trust starts to fall above 2.3 % and is down to the floor at 124.8 %
+    floor 0.2: a cell with a dot never pulls less than 0.2 of a fully trusted one; the weights are scaled so that their average is 1
+    the 3,346,977 cells with dots in 300 training frames: high trust 387,953 (12 %), middle 2,927,381 (87 %), low 31,643 (1 %)
+
+== the distances of the dots ==
+  3,849,984 dots in 300 frames (12833 per frame)
+  distance of the dots: half within 1.8 m, 90 % within 5.8 m, 99 % within 9.4 m, the farthest 10.1 m
+  maximum range 10 m: about 0.0 % of the dots are at or beyond it and count as "10 m or more"
+
+== the camera ==
+  no warnings

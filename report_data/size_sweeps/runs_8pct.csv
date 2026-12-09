@@ -1,0 +1,5 @@
+run,folder,status,varied,size,epochs,stride_train,stride_val,share,lr,weight_decay,batch,width,seed,weights,head,bins,softness,held_out_error_best_pct,held_out_error_last_pct,within_20_best_pct,training_error_best_pct,best_epoch,epochs_run,training_minutes,total_minutes,parameters,worst_cell_error_pct,largest_gap_points,pictures_train,pictures_held_out,error
+1,run_01_speck_e40_t20_s40,ok,size epochs stride_train stride_val,Speck,40,20,40,20,0.002,moderate,8,320,0,yes,bins,64,10,8.53,8.84,72.51,7.11,30,40,0.0,2.8,78628,45.44,22.54,256,38,
+2,run_02_tiny_e40_t20_s40,ok,size epochs stride_train stride_val,Tiny,40,20,40,20,0.002,moderate,8,320,0,yes,bins,64,10,7.23,7.53,76.04,5.75,32,40,0.0,2.9,312168,52.03,36.28,256,38,
+3,run_03_nano_e40_t20_s40,ok,size epochs stride_train stride_val,Nano,40,20,40,20,0.002,moderate,8,320,0,yes,bins,64,10,7.0,7.4,75.41,5.89,32,40,0.1,3.4,1244176,63.26,46.95,256,38,
+4,run_04_small_e40_t20_s40,ok,size epochs stride_train stride_val,Small,40,20,40,20,0.002,moderate,8,320,0,yes,bins,64,10,7.18,7.46,75.71,5.32,35,40,0.1,4.1,2796088,74.67,55.49,256,38,

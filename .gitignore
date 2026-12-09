@@ -1,0 +1,15 @@
+# the environment and everything the steps make: none of it is data that belongs in the repository
+.venv/
+__pycache__/
+*.pyc
+recordings/
+sessions/
+datasets/
+models/
+tests_output/
+results/
+work/
+packages/
+tests/_work/
+chart_output/
+filter_test_settings.json

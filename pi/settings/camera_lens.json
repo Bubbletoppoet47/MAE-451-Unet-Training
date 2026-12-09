@@ -1,0 +1,63 @@
+{
+  "format": "gimble-lens-1",
+  "camera_index": 0,
+  "saved": "2026-12-06T03:26:34",
+  "model": "fisheye",
+  "resolution": {
+    "width": 640,
+    "height": 480
+  },
+  "camera_matrix": [
+    [
+      241.44949937087472,
+      0.0,
+      295.58258974311224
+    ],
+    [
+      0.0,
+      240.60278613781793,
+      216.48368409661148
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "distortion_coefficients": [
+    0.2187587571358332,
+    0.5440303048785518,
+    -0.5400908356610566,
+    0.20382236933660933
+  ],
+  "valid_theta_deg": 64.02,
+  "fit": {
+    "model": "fisheye",
+    "pictures": 29,
+    "error_px": 0.324,
+    "held_back_error_px": 0.328,
+    "rings_rms_px": [
+      0.362,
+      0.287,
+      0.326
+    ],
+    "rings_points": [
+      221,
+      206,
+      37
+    ],
+    "max_angle_seen_deg": 61.02,
+    "corner_pull_px": -0.624,
+    "compared": {
+      "fisheye": {
+        "error_px": 0.324,
+        "held_back_error_px": 0.328
+      },
+      "radtan": {
+        "error_px": 0.346,
+        "held_back_error_px": 0.351
+      }
+    },
+    "date": "2026-12-06T03:26:34"
+  }
+}
