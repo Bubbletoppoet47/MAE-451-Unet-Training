@@ -27,32 +27,32 @@ How it stays out of the recording's way:
     the drive is falling behind, 0 while saving or when it is far behind).  Nobody looking, no preview made.  The web thread only hands
     out the last JPEG.
 """
-import http.server
-import json
-import math
-import os
-import queue
-import re
-import secrets
-import socket
-import subprocess
-import threading
-import time
-import urllib.parse
+import http.server  # the web server
+import json  # the messages between the page and the Pi
+import math  # math.isfinite checks a number is a real number
+import os  # folders and file moves
+import queue  # commands wait here for the screen loop
+import re  # reading the output of `ip` and checking the key's shape
+import secrets  # makes and compares the key
+import socket  # finds the Pi's own address
+import subprocess  # runs the `ip` command
+import threading  # the web server runs in its own thread
+import time  # clocks and delays
+import urllib.parse  # splits a web address into its parts
 
 try:
-    import cv2
+    import cv2  # makes the preview JPEG and the QR code
 except ImportError:             # the recorder needs OpenCV anyway; the tests of this file's other parts do not
     cv2 = None
 
-DEFAULT_PORT = 8088
+DEFAULT_PORT = 8088  # the web port tried first
 PORT_TRIES = 6                  # the first free port from DEFAULT_PORT on
-KEY_FILE = "rd_phone_key.txt"
+KEY_FILE = "rd_phone_key.txt"  # the file the key is kept in
 MAX_RATE = 30                   # pictures per second the page can ask for (0 = every picture)
-COMMAND_MAX_AGE_S = 5.0
-SNAPSHOT_EVERY_S = 0.25
+COMMAND_MAX_AGE_S = 5.0  # a command older than this many seconds is dropped
+SNAPSHOT_EVERY_S = 0.25  # how often the status is refreshed, in seconds
 STALE_AFTER_S = 3.0             # the page says the recorder is not answering when the snapshot is older than this
-MAX_BODY = 2048
+MAX_BODY = 2048  # the biggest message accepted, in bytes
 PREVIEW_WIDTH = 320             # pixels wide (a picture that is narrower is not enlarged)
 PREVIEW_QUALITY = 50            # JPEG quality: about 12 KB for 320 x 240
 PREVIEW_IDLE_S = 3.0            # no preview is made when no phone has asked for one in this long
@@ -61,14 +61,21 @@ PREVIEW_IDLE_S = 3.0            # no preview is made when no phone has asked for
 def make_preview(frame, width=PREVIEW_WIDTH, quality=PREVIEW_QUALITY):
     """A camera picture (BGR array) as the small JPEG the phone page shows: `width` pixels wide with the same shape, or None when it cannot
     be made (no OpenCV, no picture, an odd array)."""
+    # Give up (None) when there is no OpenCV or no usable picture.
     if cv2 is None or frame is None or getattr(frame, "ndim", 0) not in (2, 3):
         return None
+    # The picture's height and width.
     h, w = frame.shape[:2]
+    # An empty picture: give up.
     if w <= 0 or h <= 0:
         return None
+    # Shrink it only when it is wider than the preview...
     if w > width:
+        # ...keeping its shape (INTER_AREA is the usual way to shrink well).
         frame = cv2.resize(frame, (width, max(1, int(round(h * width / w)))), interpolation=cv2.INTER_AREA)
+    # Make a JPEG at the chosen quality.
     ok, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), int(quality)])
+    # The JPEG as bytes, or None if that failed.
     return buf.tobytes() if ok else None
 
 
@@ -76,26 +83,34 @@ def make_preview(frame, width=PREVIEW_WIDTH, quality=PREVIEW_QUALITY):
 # The key, the address, the QR code
 # ---------------------------------------------------------------------------------------------------------------------------
 
-_KEY_OK = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+_KEY_OK = re.compile(r"^[A-Za-z0-9_-]{8,64}$")  # a key is 8 to 64 letters, digits, - or _
 
 
 def load_key(path):
     """The key kept in `path`; made and written the first time (or when the file holds nonsense).  Where it cannot be written the key
     still works for this run and is new the next time."""
     try:
+        # Read the key saved in the file.
         with open(path, encoding="utf-8") as f:
             k = f.read().strip()
+        # Use it if it looks like a key.
         if _KEY_OK.match(k):
             return k
+    # No file, or it cannot be read: make a new key below.
     except OSError:
         pass
+    # A new random key (12 characters).
     k = secrets.token_urlsafe(9)
     try:
+        # Make the folder if it is not there.
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        # Write to a temporary file first...
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             f.write(k + "\n")
+        # ...then swap it in, so a half-written key file is never left behind.
         os.replace(tmp, path)
+    # Cannot write: the key still works for this run.
     except OSError:
         pass
     return k
@@ -104,9 +119,12 @@ def load_key(path):
 def parse_ip_addr(text):
     """The output of `ip -4 -o addr show` -> [(interface, address)]."""
     out = []
+    # Each line of the output.
     for line in text.splitlines():
+        # Pick out the interface name and its IPv4 address.
         m = re.match(r"\s*\d+:\s+(\S+)\s+inet\s+(\d+\.\d+\.\d+\.\d+)", line)
         if m:
+            # Keep (interface, address).
             out.append((m.group(1), m.group(2)))
     return out
 
@@ -114,49 +132,65 @@ def parse_ip_addr(text):
 def choose_address(pairs):
     """The address the phone can reach: the Wi-Fi one (wlan0 ...) when there is one, so the wired link to the LiDAR is not picked;
     loopback and link-local addresses never.  None when there is none."""
+    # Drop loopback (127.) and link-local (169.254.) addresses.
     pairs = [(i, a) for i, a in pairs if not a.startswith("127.") and not a.startswith("169.254.")]
+    # Prefer a Wi-Fi interface (names starting wl)...
     for i, a in pairs:
         if i.startswith("wl"):
             return a
+    # ...otherwise the first one left, or None.
     return pairs[0][1] if pairs else None
 
 
 def local_address():
     """The Pi's address on the network the phone is on, or None when it is on no network."""
     try:
+        # Ask the system for its IPv4 addresses with the `ip` command.
         r = subprocess.run(["ip", "-4", "-o", "addr", "show"], capture_output=True, text=True, timeout=2)
+        # Pick the one the phone can reach.
         a = choose_address(parse_ip_addr(r.stdout))
         if a:
             return a
     except (OSError, subprocess.SubprocessError):
         pass
     try:                        # no `ip` command: the address the system would use to reach another network (nothing is sent)
+        # A UDP socket.
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
+            # Connecting a UDP socket only picks a route; nothing is sent.
             s.connect(("10.255.255.255", 9))
+            # The address the system chose for that route.
             a = s.getsockname()[0]
         finally:
+            # Always close the socket.
             s.close()
+        # Use it unless it is loopback or 0.x.
         return a if a and not a.startswith("127.") and not a.startswith("0.") else None
+    # No network at all.
     except OSError:
         return None
 
 
 def phone_url(address, port, key):
+    # The web address the QR code holds.
     return f"http://{address}:{port}/?k={key}"
 
 
 def qr_modules(text):
     """The QR code of `text` as a boolean array (True = dark squares, one element a square, with its light border), or None when this
     OpenCV cannot make one (the screen then shows the address as text)."""
+    # No OpenCV: no QR code.
     if cv2 is None:
         return None
     try:
+        # Draw the QR code as a picture.
         img = cv2.QRCodeEncoder.create().encode(text)
     except Exception:           # noqa: BLE001  (an old OpenCV has no encoder; anything else is no reason to stop the recorder)
         return None
+    # Make sure it is a real 2D picture.
     if img is None or getattr(img, "ndim", 0) != 2 or img.size == 0:
         return None
+    # Dark squares become True.
     return img < 128
 
 
@@ -164,92 +198,135 @@ def qr_modules(text):
 # The web server
 # ---------------------------------------------------------------------------------------------------------------------------
 
+# The web server: a new thread for each request.
 class _Server(http.server.ThreadingHTTPServer):
+    # Request threads end when the program ends.
     daemon_threads = True
+    # A restarted recorder can use the same port again at once.
     allow_reuse_address = True
+    # Set to the PhoneLink once the server is made.
     link = None
 
     def handle_error(self, request, client_address):        # a phone that goes away mid-request is normal: no traceback
         pass
 
 
+# Answers one web request.
 class _Handler(http.server.BaseHTTPRequestHandler):
     server_version = "GimbleRD"
     protocol_version = "HTTP/1.0"       # one request per connection: nothing is left hanging when the phone goes away
+    # Seconds to wait on a silent phone.
     timeout = 5
 
+    # Keep the console quiet: no line for each request.
     def log_message(self, *_a):
         pass
 
     def _send(self, code, body, ctype="application/json", headers=None):
+        # Turn the reply into bytes: a dict or list becomes JSON, a string becomes UTF-8.
         if isinstance(body, (dict, list)):
             body = json.dumps(body).encode("utf-8")
         elif isinstance(body, str):
             body = body.encode("utf-8")
+        # Send the status code...
         self.send_response(code)
+        # ...what kind of reply it is (text gets a UTF-8 note)...
         self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith("text/") else ""))
+        # ...how many bytes follow...
         self.send_header("Content-Length", str(len(body)))
+        # ...and tell the browser not to keep a copy.
         self.send_header("Cache-Control", "no-store")
+        # Any extra headers.
         for name, value in (headers or {}).items():
             self.send_header(name, value)
+        # End of the headers...
         self.end_headers()
+        # ...then the reply itself.
         self.wfile.write(body)
 
     def _deny(self):
         time.sleep(0.5)             # a wrong key costs a guesser half a second a try
+        # Reply 403 (not allowed).
         self._send(403, {"error": "key"})
 
     def do_GET(self):
+        # The PhoneLink that owns this server.
         link = self.server.link
+        # Split the address into its path and query.
         u = urllib.parse.urlsplit(self.path)
+        # The page itself (no key needed to load it).
         if u.path == "/":
             self._send(200, PAGE, "text/html")
+        # The status the page asks for about once a second.
         elif u.path == "/api/status":
+            # The key from the address.
             k = urllib.parse.parse_qs(u.query).get("k", [""])[0]
+            # A wrong key is refused.
             if not link.key_ok(k):
                 return self._deny()
+            # Note that the phone was just heard from.
             link.last_seen = time.monotonic()
+            # Send the latest status.
             self._send(200, link.snapshot())
+        # The preview picture.
         elif u.path == "/api/frame":
+            # The parts of the address after the ?.
             q = urllib.parse.parse_qs(u.query)
+            # Check the key.
             if not link.key_ok(q.get("k", [""])[0]):
                 return self._deny()
+            # Note that the phone is here and wants a preview.
             link.last_seen = link.preview_asked = time.monotonic()
             try:
                 have = int(q.get("s", ["0"])[0])        # the number of the picture the page already shows
             except ValueError:
                 have = 0
+            # The newest preview as (number, JPEG), or None.
             got = link.preview()
+            # Nothing newer than the picture the page already shows...
             if got is None or got[0] == have:
                 self._send(204, b"", "image/jpeg")       # nothing newer: the page asks again
             else:
+                # Otherwise send the picture, with its number in a header.
                 self._send(200, got[1], "image/jpeg", {"X-Seq": str(got[0])})
+        # Browsers ask for a tab icon: say there is none.
         elif u.path == "/favicon.ico":
             self._send(204, b"", "image/x-icon")
         else:
+            # Anything else is not found.
             self._send(404, {"error": "not found"})
 
     def do_POST(self):
+        # The PhoneLink that owns this server.
         link = self.server.link
         u = urllib.parse.urlsplit(self.path)
+        # Only one address takes commands.
         if u.path != "/api/cmd":
             return self._send(404, {"error": "not found"})
         try:
+            # How many bytes the message has.
             n = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             n = -1
+        # Too big or unreadable: refuse.
         if n < 0 or n > MAX_BODY:
             return self._send(413, {"error": "body"})
         try:
+            # Read the message as JSON.
             body = json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
         except (ValueError, UnicodeDecodeError):
             return self._send(400, {"error": "json"})
+        # It must be a JSON object.
         if not isinstance(body, dict):
             return self._send(400, {"error": "json"})
+        # The key travels inside the message.
         if not link.key_ok(body.get("k", "")):
             return self._deny()
+        # Note that the phone was just heard from.
         link.last_seen = time.monotonic()
+        # Check the command and queue it.
         ok, why = link.submit(body.get("cmd"), body.get("value"))
+        # Say whether it was accepted, and why not if it was not.
         self._send(200 if ok else 400, {"ok": ok, "error": why})
 
 
@@ -257,80 +334,105 @@ class PhoneLink:
     """The phone control: a web server in its own thread (start / stop), and service(rec) for the recorder's screen loop to call."""
 
     def __init__(self, key, port=DEFAULT_PORT, host="0.0.0.0", log=print):
+        # The key, and where the web server should listen (0.0.0.0 means every network).
         self.key = key
         self.want_port = port
         self.host = host
-        self.log = log
+        self.log = log  # where messages are printed
         self.port = None            # the port it really got (None: not running)
         self.error = ""
         self.last_seen = 0.0        # time.monotonic() of the last request that had the right key
+        # The web server and its thread, once started.
         self._server = None
         self._thread = None
+        # Commands from the phone wait here for the screen loop.
         self._cmds = queue.Queue()
+        # The newest status, and the time it was taken.
         self._snap = None
         self._snap_t = 0.0
+        # The Pi's address, and when it was last looked up.
         self._addr = None
         self._addr_t = -1e9
         self.preview_asked = -1e9   # time.monotonic() of the last request for a preview picture (web thread writes, screen loop reads)
-        self.previews_made = 0
+        self.previews_made = 0  # how many previews have been made
         self._prev = None           # (number, JPEG bytes) of the newest preview: replaced as a whole, so the web thread never sees half of one
-        self._prev_n = 0
+        self._prev_n = 0  # the number of the newest preview
         self._prev_src = None       # the camera time of the picture the newest preview was made from
-        self._prev_t = -1e9
-        self._prev_on = False
-        self._prev_err_t = -1e9
+        self._prev_t = -1e9  # when the last preview was made
+        self._prev_on = False  # whether a phone was asking last time (used for the log)
+        self._prev_err_t = -1e9  # when a preview failure was last logged
 
     # ---- the web thread
     def start(self):
+        # The ports to try: port 0 means any free one; otherwise the wanted port and the next few.
         ports = [0] if self.want_port == 0 else range(self.want_port, self.want_port + PORT_TRIES)
         for p in ports:
             try:
+                # Try to open the port.
                 srv = _Server((self.host, p), _Handler)
             except OSError as e:
+                # Remember why it failed and try the next port.
                 self.error = f"port {p}: {e}"
                 continue
+            # Let the request handlers reach this PhoneLink.
             srv.link = self
             self._server = srv
+            # The port it really got.
             self.port = srv.server_address[1]
             self.error = ""
+            # Serve requests in a background thread.
             self._thread = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True, name="phone-web")
             self._thread.start()
+            # Running.
             return True
+        # None of the ports could be opened.
         return False
 
     def stop(self):
+        # Take the server out of use first...
         srv, self._server = self._server, None
         self.port = None
         if srv is not None:
             try:
+                # ...then stop serving and close the port.
                 srv.shutdown()
                 srv.server_close()
             except OSError:
                 pass
 
     def key_ok(self, k):
+        # True only for a text key equal to the real one (compared in a way that takes the same time however many letters match).
         return isinstance(k, str) and secrets.compare_digest(k.encode("utf-8", "replace"), self.key.encode("utf-8"))
 
     def submit(self, cmd, value=None):
         """Called by the web thread: checks a command and queues it for the screen loop.  -> (accepted, why not)."""
+        # Start and stop need no value.
         if cmd in ("start", "stop"):
             pass
+        # Rate needs a number from 0 to MAX_RATE.
         elif cmd == "rate":
+            # Refuse anything that is not a finite number in range (True and False do not count as numbers).
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0 or value > MAX_RATE:
                 return False, "rate"
         else:
+            # Any other command is refused.
             return False, "command"
+        # Too many waiting: refuse.
         if self._cmds.qsize() >= 20:
             return False, "busy"
+        # Queue it with the time it arrived.
         self._cmds.put((time.monotonic(), cmd, value))
         return True, ""
 
     def snapshot(self):
         """What the page polls: the latest status from the screen loop, with its age."""
         s = self._snap
+        # No status yet.
         if s is None:
             return {"state": "starting", "age": None}
+        # Copy it so the original is not changed...
         d = dict(s)
+        # ...and add how old it is, in seconds.
         d["age"] = round(time.monotonic() - self._snap_t, 2)
         return d
 
@@ -341,88 +443,117 @@ class PhoneLink:
     # ---- the screen loop's side
     def service(self, rec, t=None):
         """Runs the commands that arrived and publishes the status.  Call it from the thread that owns the recorder."""
+        # The time now (a test can pass its own).
         t = time.monotonic() if t is None else t
+        # Whether any command ran.
         ran = False
+        # Run every command that is waiting.
         while True:
             try:
+                # Take the next one without waiting.
                 t_cmd, cmd, value = self._cmds.get_nowait()
             except queue.Empty:
                 break
+            # Too old: drop it rather than run it late.
             if t - t_cmd > COMMAND_MAX_AGE_S:
                 self.log(f"Phone: dropped a {cmd} command that waited {t - t_cmd:.0f} s")
                 continue
+            # Run it on the recorder.
             self._run(rec, cmd, value)
             ran = True
+        # Refresh the status after a command, and otherwise every SNAPSHOT_EVERY_S.
         if ran or t - self._snap_t >= SNAPSHOT_EVERY_S:
             try:
+                # Ask the recorder for its status.
                 snap = rec.phone_status()
             except Exception as e:      # noqa: BLE001  (the phone page must never stop the recorder: the old snapshot goes stale and the page says so)
                 self.log(f"Phone: could not read the status: {e}")
             else:
+                # Publish it.
                 self._snap, self._snap_t = snap, t
         try:
+            # Make a new preview picture if one is due.
             self._preview(rec, t)
         except Exception as e:          # noqa: BLE001  (a preview that fails is a missing picture on the phone, never a problem for the recorder)
+            # Log a failure at most every 30 seconds.
             if t - self._prev_err_t > 30.0:
                 self._prev_err_t = t
                 self.log(f"Phone: could not make the preview: {e}")
 
     def _preview(self, rec, t):
         """Makes the next preview picture when a phone is asking for them, the recorder allows it and a new camera picture is there."""
+        # True when a phone asked for a preview recently.
         asked = t - self.preview_asked <= PREVIEW_IDLE_S
+        # Log it when that changes.
         if asked != self._prev_on:
             self._prev_on = asked
             self.log("Phone: preview on" if asked else "Phone: preview off (no phone is asking)")
         if not asked:
             self._prev = None                       # nobody is looking: the next phone must not be shown an old picture as if it were live
             return
+        # The recorder's latest status says how many previews a second are allowed.
         snap = self._snap
+        # Previews per second allowed (0 if unknown).
         hz = snap.get("preview_hz", 0) if snap else 0
+        # Not a usable positive number: no preview.
         if not isinstance(hz, (int, float)) or isinstance(hz, bool) or not hz > 0:
             self._prev = None                       # not allowed now (saving, no camera, drive far behind): the page says why from the status
             return
+        # Too soon since the last preview.
         if t - self._prev_t < 1.0 / hz:
             return
+        # The camera's newest picture as (camera time, picture), or None.
         got = rec.preview_frame()
         if got is None or got[0] == self._prev_src:
             return                                  # no picture, or no new one since the last preview
+        # Shrink it to a small JPEG.
         jpg = make_preview(got[1])
         if jpg is None:
             return
+        # Number the new preview...
         self._prev_n += 1
+        # ...and publish it (the old one is replaced as a whole).
         self._prev = (self._prev_n, jpg)
+        # Remember which camera picture it came from, and when.
         self._prev_src, self._prev_t = got[0], t
         self.previews_made += 1
 
     def _run(self, rec, cmd, value):
         try:
             if cmd == "start":
+                # Start only when not already recording (a double tap does nothing).
                 if not rec.recording:
                     self.log("Phone: START")
                     rec.start()
             elif cmd == "stop":
+                # Stop only while recording.
                 if rec.recording:
                     self.log("Phone: STOP")
+                    # Do not wait here: the last items are saved in the background.
                     rec.stop(wait=False)
             elif cmd == "rate":
                 self.log(f"Phone: pictures per second {value:g}")
+                # Change the pictures per second.
                 rec.set_rate(float(value))
         except Exception as e:          # noqa: BLE001
             self.log(f"Phone: {cmd} failed: {e}")
 
     # ---- for the Pi's screen
     def connected(self):
+        # True when the phone was heard from in the last 4 seconds.
         return self.last_seen > 0 and time.monotonic() - self.last_seen < 4.0
 
     def address(self):
         """The Pi's address now (looked up at most every 5 s)."""
         t = time.monotonic()
+        # Look it up again only every 5 seconds.
         if t - self._addr_t > 5.0:
             self._addr, self._addr_t = local_address(), t
         return self._addr
 
     def url(self):
         a = self.address()
+        # The address for the QR code, or None when there is no network or the server is not running.
         return phone_url(a, self.port, self.key) if a and self.port else None
 
 
@@ -430,6 +561,7 @@ class PhoneLink:
 # The page
 # ---------------------------------------------------------------------------------------------------------------------------
 
+# The phone's web page: HTML, CSS and JavaScript in one text, sent as it is.  Its JavaScript asks for the status about once a second and for a preview picture a few times a second.
 PAGE = r"""<!doctype html>
 <html lang="en">
 <head>
